@@ -4,7 +4,7 @@
 
 Open Sea is a separate local companion for the **official Codex desktop app**. Install and open official Codex first. Packaged Open Sea installations need **no npm login, Node.js or terminal commands**. The panel defaults to Chinese; click **EN** to switch to English.
 
-This guide targets beta `v0.1.0-beta.1`. Available packages, signatures and validation scope are defined by the [actual release files and notes](https://github.com/d-dev0101/open-sea-for-codex/releases). GitHub's `Source code.zip` and `Source code.tar.gz` downloads are not installers.
+This guide targets beta `v0.2.0-beta.1`. Available packages, signatures and validation scope are defined by the [actual release files and notes](https://github.com/d-dev0101/open-sea-for-codex/releases). GitHub's `Source code.zip` and `Source code.tar.gz` downloads are not installers.
 
 **Jump to:** [Mac](#install-on-mac) · [Windows](#install-on-windows-experimental) · [Controls](#everyday-use) · [Mac wallpapers](#use-mac-dynamic-wallpapers) · [Update](#update-an-existing-installation) · [Restore](#restore-and-leave)
 
@@ -19,7 +19,7 @@ Open **Apple menu → About This Mac**, then choose the matching file from [Rele
 | Apple silicon / M-series chip | `mac-arm64` `.dmg` or `.zip` |
 | Intel processor | `mac-x64` `.dmg` or `.zip` |
 
-Choose only architecture files attached to that release. Ocean and translucent upper navigation have been user-confirmed in real Codex on Apple silicon. Manual Intel Mac validation has not been completed.
+Choose only architecture files attached to that release. The companion was tested on Apple silicon. Full native checks on the new official client and Intel Macs are pending.
 
 ### 2️⃣ Install Open Sea
 
@@ -63,13 +63,15 @@ Windows packages have no publisher signature and may trigger SmartScreen. Check 
 | 🌊 Use the live ocean | Choose Ocean; defaults are wave motion 56 and daylight 55 |
 | 🫧 Adjust glass | Set Glass opacity to 15–90%, default 40%; lower values are more transparent |
 | 🖼️ Change still scenery | Choose Aurora, Dunes or Coast, or import an image |
-| 🎞️ Use local video | Choose Import a video; videos loop silently |
-| ⏸️ Pause motion | Click Pause animated background; click again to resume |
+| 🎞️ Use local video | Choose **Add video**; videos loop silently |
+| ⏸️ Pause motion | Click **Pause motion**; click again to resume |
 | 🌐 Change language | Use 中 / EN at the top right |
 
 **Formats:** PNG, JPEG and WebP images up to 10 MiB; MOV, MP4, M4V and WebM videos up to 2 GiB. Excessive image dimensions may be rejected. Large images can be resized locally and converted to JPEG, so transparency is not guaranteed to survive import. A supported container does not guarantee codec support, especially HEVC. Playback errors appear in the panel; try another video or switch to Ocean.
 
 ### Preview versus the real client
+
+Switch between **Wallpaper** and **Codex** in the top bar. The same scene keeps playing. **Reset** restores the available sliders and keeps the selected wallpaper.
 
 The controller uses the **actual ocean renderer with an illustrative 16:10 Codex layout**: sidebar, workspace and rounded composer. It contains example content and does not read real conversations. Wave motion, daylight and opacity update the preview immediately.
 
@@ -79,7 +81,7 @@ Brief video buffering keeps the current picture visible. Hiding or minimizing th
 
 ## Use Mac dynamic wallpapers
 
-1. **Open System Settings:** click **Download in Settings ↗** under Mac dynamic wallpapers.
+1. **Open System Settings:** click **Mac dynamic wallpapers** above the wallpaper thumbnails, then **Download in Settings ↗**.
 2. **Download a wallpaper:** choose one in macOS Wallpaper settings and wait for the download to finish.
 3. **Return to Open Sea:** the panel scans again when it regains focus; you can also click **Refresh**.
 4. **Apply it:** click a listed wallpaper. An existing Codex connection receives it; otherwise click **Launch Codex with skin** when ready.
@@ -135,6 +137,6 @@ A lost connection or timeout can leave cleanup incomplete. If Restore is tempora
 
 ## 💬 Report a problem
 
-Check the release's platform, architecture and validation notes first. Recorded macOS native evidence covers Codex `26.1021.31345`; official app updates may need skin adjustments. See the [validation record](VALIDATION.md) for the complete scope.
+Check the release's platform, architecture and validation notes first. We checked ChatGPT / Codex `26.1215.41732` UI markers and ran layout fixtures. Earlier native ocean and title bar feedback covers `26.1021.31345`. See the [validation record](VALIDATION.md) for the complete scope.
 
 In [Issues](https://github.com/d-dev0101/open-sea-for-codex/issues), include **OS and processor architecture, Codex version, Open Sea version, reproduction steps and the error text**. Remove account details, conversation titles and text, personal paths, debugging URLs and credentials from attachments.
