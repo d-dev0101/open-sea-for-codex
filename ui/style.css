@@ -430,6 +430,6 @@ h2 {font-size:17px}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   body::before {display:none}
   .controls,.footer,.system-video-section,.switch {background:#203444}
-  .scene:not(.raw):before {background:#101c2ac9}
+  /* Keep the preview faithful to the slider even when controller chrome is opaque. */
   .button-primary {background:#adf5ff}
 }

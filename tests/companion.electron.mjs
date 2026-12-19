@@ -249,6 +249,7 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
       getComputedStyle(document.querySelector('#scene'), '::before').backgroundColor,
       getComputedStyle(document.querySelector('.codex-composer')).backgroundColor,
     ]);
+    await page.emulateMedia({ contrast:'more' });
     const beforeColors = await paneColors();
     await page.locator('#opacity').evaluate(input => {
       input.value = '80'; input.dispatchEvent(new Event('input', {bubbles:true}));input.dispatchEvent(new Event('change', {bubbles:true}));
@@ -256,6 +257,7 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
     await waitForState(page, state => state.settings.opacity === 80);
     const afterColors = await paneColors();
     assert.ok(beforeColors.every((color,i) => color !== afterColors[i]), 'opacity changes the shared window glass and composer');
+    await page.emulateMedia({ contrast:null });
     await page.locator('#reset-values').click();
     await waitForState(page, state => state.settings.opacity === 40);
     assert.equal(await page.locator('#opacity-value').textContent(), '40%');
