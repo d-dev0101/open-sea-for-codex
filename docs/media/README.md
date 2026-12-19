@@ -4,11 +4,14 @@
 
 | 素材 | 内容 | 规格 |
 | --- | --- | --- |
+| `studio-light.webp` | 午后到落日，切换壁纸与工作区预览，调整玻璃 | 896 × 656，7 秒，按 12 fps 采样 |
+| `studio-scenes.webp` | 四款内置背景与双视图切换 | 896 × 656，7 秒，按 12 fps 采样 |
+| `studio.png` | 新版控制面板，离线预览模式 | 1120 × 820 |
 | `hero-dark.gif` | 深色玻璃界面与持续流动的真实海洋 | 960 × 600，6 秒，10 fps，7.24 MB |
 | `controls-demo.gif` | 波浪 → 夕阳 → 玻璃不透明度，最后回到初始设置 | 960 × 600，8 秒，10 fps，7.78 MB |
 | `hero-dark.mp4` / `controls-demo.mp4` | 同一次录制的高清版本，无音轨 | 1120 × 700，H.264 |
 | `hero-dark-poster.png` / `controls-demo-poster.png` | 对应动图的首帧 | 1120 × 700 |
-| `preview-controller.png` | 实际控制端在独立浏览器预览模式中的截图 | 1120 × 1050，无客户端连接 |
+| `preview-controller.png` | 早期控制端在独立浏览器预览模式中的截图 | 1120 × 1050，无客户端连接 |
 
 GIF 为了控制 GitHub README 的下载量，采用 64 色量化和有损压缩，天空渐变会有可见色阶。MP4 保留更完整的色彩与海面细节，适合下载查看或作为网站视频。两段 GIF 均循环播放。
 
@@ -21,9 +24,13 @@ GIF 为了控制 GitHub README 的下载量，采用 64 色量化和有损压缩
 - 渲染代码为 `runtime/ocean.js`，皮肤适配为 `runtime/skin.js`；图标沿用现有 `assets/icon.svg`。
 - 录制只允许访问临时回环服务器的固定资源清单，禁止外网请求。
 
-`capture-manifest.json` 记录源码摘要、素材 SHA-256、尺寸、设置、渲染后端和海洋时间推进。实际检查结果：**WebGPU 成功渲染，0 次清单外请求，0 个页面运行错误**。
+原版演示的 `capture-manifest.json` 记录源码摘要、素材 SHA-256、尺寸、设置、渲染后端和海洋时间推进。实际检查结果：**WebGPU 成功渲染，0 次清单外请求，0 个页面运行错误**。
 
-## 🎬 重新生成
+## 🎬 新版控制面板 / Studio
+
+安装项目依赖、Playwright Chromium 和支持 libwebp_anim 与 libx264 的 FFmpeg 后，运行 `npm run build && node scripts/record-studio.mjs`。脚本在离线浏览器中加载本地页面，只录制内置海洋与预设。WebP 和 PNG 写入本目录，MP4 写入本机 `output/playwright/`。
+
+## 🎬 重新生成原版演示
 
 需要 Node.js、项目依赖、Playwright Chromium、FFmpeg 和 Gifsicle。使用仓库根目录运行：
 

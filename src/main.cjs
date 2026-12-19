@@ -91,7 +91,7 @@ else app.whenReady().then(async () => {
     systemWallpapers=await videos.systemWallpapers(settings.locale);
     if(quitting)return;
     if(!win||win.isDestroyed()) {
-      const created=new BrowserWindow({width:1120,height:820,minWidth:760,minHeight:640,title:'Open Sea for Codex',backgroundColor:process.platform==='darwin'?'#00000000':'#171c20',...(process.platform==='darwin'?{vibrancy:'under-window',visualEffectState:'active',titleBarStyle:'hiddenInset'}:{}),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+      const created=new BrowserWindow({width:1120,height:820,minWidth:760,minHeight:640,title:'Open Sea for Codex',backgroundColor:process.platform==='darwin'?'#00000000':'#171c20',...(process.platform==='darwin'?{trafficLightPosition:{x:18,y:26},vibrancy:'under-window',visualEffectState:'active',titleBarStyle:'hiddenInset'}:{}),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
       win=created;
       for(const event of ['hide','minimize'])created.on(event,()=>publishPreviewVisibility(false));
       for(const event of ['show','restore'])created.on(event,()=>setImmediate(()=>publishPreviewVisibility()));

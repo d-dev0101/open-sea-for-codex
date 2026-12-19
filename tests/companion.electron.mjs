@@ -230,17 +230,26 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
     });
 
     if (process.platform === 'darwin') {
+      await page.locator('#library-button').click();
+      assert.equal(await page.locator('#library').isVisible(), true);
       await page.locator('#open-wallpaper-settings').click();
       await page.waitForFunction(() => !document.querySelector('#refresh-wallpapers').disabled);
       assert.deepEqual(await application.evaluate(() => global.__companionTest.externalURLs), ['x-apple.systempreferences:com.apple.Wallpaper-Settings.extension']);
       checks.push('Wallpaper Settings button uses the fixed macOS destination (external opening mocked)');
-    } else assert.equal(await page.locator('#open-wallpaper-settings').isVisible(), false);
-    await page.locator('#refresh-wallpapers').click();
-    await page.waitForFunction(() => !document.querySelector('#refresh-wallpapers').disabled);
+      await page.locator('#refresh-wallpapers').click();
+      await page.waitForFunction(() => !document.querySelector('#refresh-wallpapers').disabled);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#library').isVisible(), false);
+    } else assert.equal(await page.locator('#library-button').isVisible(), false);
+    await page.locator('[data-view="wallpaper"]').click();
+    assert.equal(await page.locator('#scene.raw').count(), 1);
+    await page.locator('[data-view="workspace"]').click();
+    assert.equal(await page.locator('#scene.raw').count(), 0);
     const paneColors = () => page.evaluate(() => [
       getComputedStyle(document.querySelector('#scene'), '::before').backgroundColor,
       getComputedStyle(document.querySelector('.codex-composer')).backgroundColor,
     ]);
+    await page.emulateMedia({ contrast:'more' });
     const beforeColors = await paneColors();
     await page.locator('#opacity').evaluate(input => {
       input.value = '80'; input.dispatchEvent(new Event('input', {bubbles:true}));input.dispatchEvent(new Event('change', {bubbles:true}));
@@ -248,6 +257,10 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
     await waitForState(page, state => state.settings.opacity === 80);
     const afterColors = await paneColors();
     assert.ok(beforeColors.every((color,i) => color !== afterColors[i]), 'opacity changes the shared window glass and composer');
+    await page.emulateMedia({ contrast:null });
+    await page.locator('#reset-values').click();
+    await waitForState(page, state => state.settings.opacity === 40);
+    assert.equal(await page.locator('#opacity-value').textContent(), '40%');
     const paneBackgrounds = await page.evaluate(() => ['.preview-topline','.scene-bottomline','.codex-sidebar','.codex-main'].map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor));
     assert.ok(paneBackgrounds.every(color => color === 'rgba(0, 0, 0, 0)'), 'toolbar and panes share one glass layer without extra tint bands');
     assert.equal(await page.locator('.codex-preview').getAttribute('aria-hidden'), 'true');

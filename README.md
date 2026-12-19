@@ -13,7 +13,7 @@
 [📦 下载 Beta](https://github.com/d-dev0101/open-sea-for-codex/releases) · [📖 安装指南](docs/INSTALL.zh.md) · [💬 问题与建议](https://github.com/d-dev0101/open-sea-for-codex/issues)
 
 <p>
-  <a href="https://github.com/d-dev0101/open-sea-for-codex/releases"><img src="https://img.shields.io/badge/release-v0.1.0--beta.1-3b8b8c" alt="Beta release" /></a>
+  <a href="https://github.com/d-dev0101/open-sea-for-codex/releases"><img src="https://img.shields.io/badge/release-v0.2.0--beta.1-3b8b8c" alt="Beta release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Noncommercial-617b82" alt="PolyForm Noncommercial" /></a>
   <a href="https://github.com/d-dev0101/open-sea-for-codex/actions/workflows/ci.yml"><img src="https://github.com/d-dev0101/open-sea-for-codex/actions/workflows/ci.yml/badge.svg" alt="Automated checks" /></a>
 </p>
@@ -22,15 +22,13 @@
 
 </div>
 
-![Open Sea 实时海洋在示例 Codex 布局中的动态效果](docs/media/hero-dark.gif)
+![拖动日光滑块，从午后切到落日，再切回 Codex 看玻璃效果](docs/media/studio-light.webp)
 
-[▶ 查看高清演示视频](docs/media/hero-dark.mp4) · [演示素材说明](docs/media/README.md)
+**先看海，再看字。** 点顶部「壁纸」看完整海面，拖动「日光明暗」试试落日。切回「Codex」，看侧栏和输入框里的字是否清晰，再微调玻璃不透明度。
 
-> 🎬 **演示说明**：本页动图使用真实海洋渲染器，叠加示例 Codex 布局录制。它展示海洋和控制面板的效果，**不是官方客户端的完整实机录屏**；画面不含真实私人会话。
+Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载安装包即可，无需终端或 npm 账号。**
 
-Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制端。选一片海、调整光线和玻璃不透明度，再把背景应用到 Codex 的主界面。
-
-**安装方式是下载桌面应用。无需 npm 登录，无需终端命令。** 当前为 `v0.1.0-beta.1` Beta；下载文件和验证范围以各次 Release 的实际附件与说明为准。
+[查看大图](docs/media/studio.png) · [演示如何录制](docs/media/README.md) · [兼容性记录](docs/VALIDATION.md)
 
 ## 🚀 三步开始
 
@@ -38,13 +36,13 @@ Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制�
 
 ### 1️⃣ 下载适合你电脑的版本
 
-按电脑类型选择安装包。[发行说明与校验值 →](https://github.com/d-dev0101/open-sea-for-codex/releases/tag/v0.1.0-beta.1)
+按电脑类型选择安装包。[发行说明与校验值 →](https://github.com/d-dev0101/open-sea-for-codex/releases/tag/v0.2.0-beta.1)
 
 | 你的电脑 | 直接下载 | 当前验证范围 |
 | --- | --- | --- |
-| 🍎 Mac · Apple 芯片（M 系列） | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-arm64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-arm64.zip) | 用户已确认真实 Codex 中的动态海洋、顶部透明导航正常；其他效果见验证记录 |
-| 🍎 Mac · Intel | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-x64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-x64.zip) | 已有架构构建与签名检查；尚未完成 Intel Mac 手动验证 |
-| 🪟 Windows · x64 | [EXE](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-win-x64.exe) | **实验性**：已有构建与自动化检查，尚未完成原生 Windows 手动验证 |
+| 🍎 Mac · Apple 芯片（M 系列） | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.zip) | 已实测独立控制端，详见[验证范围](docs/VALIDATION.md) |
+| 🍎 Mac · Intel | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.zip) | 已有架构构建与签名检查；尚未完成 Intel Mac 手动验证 |
+| 🪟 Windows · x64 | [EXE](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-win-x64.exe) | **实验性**：已有构建与自动化检查，尚未完成原生 Windows 手动验证 |
 
 不确定 Mac 芯片？点 **苹果菜单 → 关于本机**。只选择 Release 实际提供的文件；GitHub 的 `Source code` 是源码，不是安装包。
 
@@ -72,14 +70,20 @@ Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制�
 | 🍎 **本机 Mac 动态壁纸** | 发现已下载的系统视频；从面板打开系统墙纸设置，下载后回来选择 |
 | 📍 **随手调节** | 菜单栏 / 托盘切换背景、暂停、恢复原界面；中文默认，可切英文 |
 
-![在 Open Sea 控制面板中调节真实海洋和玻璃不透明度](docs/media/controls-demo.gif)
+### 🎞️ 在同一个工作区里，试试四种风景
 
-[▶ 查看高清调节视频](docs/media/controls-demo.mp4)
+![从实时海洋切换到极光、沙丘、海岸，再回到海洋](docs/media/studio-scenes.webp)
+
+海洋实时渲染，极光、沙丘和海岸是静态壁纸。点「重置」只会恢复当前壁纸的调节参数，保留你选的背景。所有演示都使用模拟工作区。
 
 <details>
-<summary>🎛️ View the controller / 查看控制面板</summary>
+<summary>🌊 展开查看原版海洋动图和高清视频</summary>
 
-![Open Sea controller with example content](docs/media/preview-controller.png)
+![Ocean · 实时海面](docs/media/hero-dark.gif)
+
+![Controls · 调节波浪与光线](docs/media/controls-demo.gif)
+
+[▶ Ocean HD · 海洋](docs/media/hero-dark.mp4) · [▶ Controls HD · 调节](docs/media/controls-demo.mp4)
 
 </details>
 
@@ -87,7 +91,7 @@ Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制�
 
 ### 🍎 Mac 系统壁纸怎么用？
 
-**去系统下载 ↗ → 在 macOS 墙纸设置中下载 → 返回 Open Sea → 选择壁纸。**
+**Mac 动态壁纸 → 去系统下载 ↗ → 在 macOS 墙纸设置中下载 → 返回 Open Sea → 选择壁纸。**
 
 首次使用会在本机生成最高 1080p、30 fps 的静音 H.264 播放副本，并显示进度；系统原片保持不变，再次使用可复用缓存。转换工具随 Mac 应用提供，无需另装 ffmpeg 或 Swift。
 
@@ -126,7 +130,7 @@ Open Sea 使用独立的浏览器配置启动受管理的官方 Codex 窗口，�
 
 ## 🧪 兼容性与反馈
 
-这是独立社区 Beta，与 OpenAI、Apple 无隶属关系。已记录的 macOS 原生验证对应 Codex `26.1021.31345`；官方客户端更新后可能需要适配。控制面板、浏览器模拟布局与自动化测试，不能替代所有平台的完整实机验证。
+这是独立社区 Beta，与 OpenAI、Apple 无隶属关系。本次核对了 Mac 上的 ChatGPT / Codex `26.1215.41732`，用模拟布局验证了工作区背景和深浅色切换。此前动态海洋与顶部透明导航的实机反馈来自 `26.1021.31345`。新版官方客户端仍待完整实机验证。
 
 遇到问题，欢迎到 **[Issues](https://github.com/d-dev0101/open-sea-for-codex/issues)** 提供系统、芯片架构、Codex / Open Sea 版本及错误提示。截图前请遮去账号、私人会话和个人路径。
 

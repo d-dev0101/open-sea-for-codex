@@ -13,7 +13,7 @@ Real-time ocean · Adjustable glass · Local wallpapers · Menu bar & system tra
 [📦 Get the beta](https://github.com/d-dev0101/open-sea-for-codex/releases) · [📖 Installation](docs/INSTALL.en.md) · [💬 Feedback](https://github.com/d-dev0101/open-sea-for-codex/issues)
 
 <p>
-  <a href="https://github.com/d-dev0101/open-sea-for-codex/releases"><img src="https://img.shields.io/badge/release-v0.1.0--beta.1-3b8b8c" alt="Beta release" /></a>
+  <a href="https://github.com/d-dev0101/open-sea-for-codex/releases"><img src="https://img.shields.io/badge/release-v0.2.0--beta.1-3b8b8c" alt="Beta release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Noncommercial-617b82" alt="PolyForm Noncommercial" /></a>
   <a href="https://github.com/d-dev0101/open-sea-for-codex/actions/workflows/ci.yml"><img src="https://github.com/d-dev0101/open-sea-for-codex/actions/workflows/ci.yml/badge.svg" alt="Automated checks" /></a>
 </p>
@@ -22,15 +22,13 @@ Noncommercial use is free · Commercial use requires a separate license. [Scope 
 
 </div>
 
-![Real Open Sea ocean rendering behind an illustrative Codex layout](docs/media/hero-dark.gif)
+![Slide from daylight into sunset and compare the wallpaper with the Codex layout](docs/media/studio-light.webp)
 
-[▶ High-quality video](docs/media/hero-dark.mp4) · [How this demo was made](docs/media/README.md)
+**Change the light. Check the text.** Switch between **Wallpaper** and **Codex** to see the same live scene on its own or behind a sample workspace. Adjust glass opacity until you can comfortably read the sidebar.
 
-> 🎬 **About these demos:** the GIFs record the actual ocean renderer with an illustrative Codex layout. They show the ocean and companion controls, **not a full recording of the official client**. No real private conversations appear.
+Open Sea is a desktop companion for the official Codex app. Download it below. No terminal or npm account needed.
 
-Open Sea is an independent local companion for the **official Codex desktop app**. Choose a background, tune the light and glass opacity, then apply the skin to Codex's main interface.
-
-**Install the desktop application. No npm login or terminal commands are required.** This documentation targets beta `v0.1.0-beta.1`; available downloads and validation scope are defined by each release's attached files and notes.
+[Full-size preview](docs/media/studio.png) · [How we recorded it](docs/media/README.md) · [Compatibility notes](docs/VALIDATION.md)
 
 ## 🚀 Start in three steps
 
@@ -38,13 +36,13 @@ Open Sea is an independent local companion for the **official Codex desktop app*
 
 ### 1️⃣ Choose your download
 
-Choose a package for your computer. [Release notes and checksums →](https://github.com/d-dev0101/open-sea-for-codex/releases/tag/v0.1.0-beta.1)
+Choose a package for your computer. [Release notes and checksums →](https://github.com/d-dev0101/open-sea-for-codex/releases/tag/v0.2.0-beta.1)
 
 | Computer | Direct download | Current validation |
 | --- | --- | --- |
-| 🍎 Mac · Apple silicon | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-arm64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-arm64.zip) | User-confirmed ocean and translucent upper navigation in real Codex; other checks are detailed in the validation record |
-| 🍎 Mac · Intel | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-x64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-mac-x64.zip) | Architecture builds and signature checks; no completed manual Intel Mac test |
-| 🪟 Windows · x64 | [EXE](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.1.0-beta.1/Open-Sea-0.1.0-beta.1-win-x64.exe) | **Experimental:** builds and automated checks, without native Windows manual validation |
+| 🍎 Mac · Apple silicon | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.zip) | Local companion tested in Electron, see [test scope](docs/VALIDATION.md) |
+| 🍎 Mac · Intel | [DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.zip) | Architecture builds and signature checks; no completed manual Intel Mac test |
+| 🪟 Windows · x64 | [EXE](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-win-x64.exe) | **Experimental:** builds and automated checks, without native Windows manual validation |
 
 On Mac, check **Apple menu → About This Mac** if unsure. Choose only files attached to that release. GitHub's **Source code** downloads are not application installers.
 
@@ -72,14 +70,20 @@ Keep the default Ocean, or choose a background in the preview first. If the new 
 | 🍎 **Downloaded Mac wallpapers** | Find local system videos; open Wallpaper settings to download more, then return to choose one |
 | 📍 **Quick access** | Switch backgrounds, pause and restore from the menu bar or tray; Chinese and English controls |
 
-![Adjusting the real ocean renderer and glass opacity in the Open Sea controller](docs/media/controls-demo.gif)
+### 🎞️ One workspace, four scenes
 
-[▶ High-quality controls video](docs/media/controls-demo.mp4)
+![Switch from the ocean to Aurora, Dunes and Coast, then return to the live ocean](docs/media/studio-scenes.webp)
+
+The ocean is rendered live. Aurora, Dunes and Coast are still images. **Reset** restores the current scene’s sliders without replacing your wallpaper. All demos use sample conversations.
 
 <details>
-<summary>🎛️ View the controller / 查看控制面板</summary>
+<summary>🌊 Original ocean animations and HD video</summary>
 
-![Open Sea controller with example content](docs/media/preview-controller.png)
+![Ocean · 实时海面](docs/media/hero-dark.gif)
+
+![Controls · 调节波浪与光线](docs/media/controls-demo.gif)
+
+[▶ Ocean HD · 海洋](docs/media/hero-dark.mp4) · [▶ Controls HD · 调节](docs/media/controls-demo.mp4)
 
 </details>
 
@@ -87,7 +91,7 @@ Images: PNG, JPEG and WebP, up to 10 MiB. Videos: MOV, MP4, M4V and WebM, up to 
 
 ### 🍎 Use a Mac system wallpaper
 
-**Download in Settings ↗ → download through macOS Wallpaper settings → return to Open Sea → choose the wallpaper.**
+**Mac dynamic wallpapers → Download in Settings ↗ → download through macOS Wallpaper settings → return to Open Sea → choose the wallpaper.**
 
 First use creates a local, silent H.264 playback copy at up to 1080p / 30 fps and shows conversion progress. The original stays unchanged; subsequent selections can reuse the cache. The Mac app includes its converter, with no separate ffmpeg or Swift installation.
 
@@ -126,7 +130,7 @@ Click **Restore original** to remove the background and styles. Open Sea applies
 
 ## 🧪 Compatibility and feedback
 
-This independent community beta is not affiliated with OpenAI or Apple. Recorded macOS native evidence covers Codex `26.1021.31345`; official updates may require adaptation. Companion tests, illustrative layouts and successful builds do not establish complete native compatibility on every platform.
+This is an independent community beta with no affiliation to OpenAI or Apple. We checked the installed Mac ChatGPT / Codex app `26.1215.41732` and tested the workspace background and theme changes in controlled layouts. The earlier live ocean and title bar checks used `26.1021.31345`. Full native verification of the new client remains open.
 
 Please report issues with your OS, processor architecture, Codex / Open Sea versions and error message in **[Issues](https://github.com/d-dev0101/open-sea-for-codex/issues)**. Remove account details, private conversations and personal paths from screenshots.
 
