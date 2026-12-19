@@ -49,7 +49,7 @@ export function createPreview(container, initial = {}, onState = () => {}) {
     const changed = () => queueMicrotask(() => {
       if (!disposed && generation === epoch) notify();
     });
-    try { ocean = createOcean(container, { ...settings, paused:settings.paused || !nativeVisible }, { onReady:changed, onError:changed }); }
+    try { ocean = createOcean(container, { ...settings, paused:settings.paused || !nativeVisible }, { onReady:changed, onError:changed, preview:true }); }
     catch (error) { failure = error?.message || String(error); }
   }
   function releaseVideo() {

@@ -874,3 +874,38 @@ test('a real WebGPU device lost after readiness recovers visibly without reporti
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
+
+test('desktop theme overrides system mode, decorative backing clears, and streamed text skips surface scans', async () => {
+  const page = await pageWithSkin({ beforeInstall() {
+    const frame = document.querySelector('#root');
+    frame.dataset.appShellFrame = 'true';
+    frame.insertAdjacentHTML('beforeend','<div id="backing" aria-hidden="true" data-app-shell-surface-backing style="background:red"></div>');
+    document.querySelector('main').insertAdjacentHTML('beforeend','<div id="fade" aria-hidden="true" data-app-shell-fade style="background:red"></div>');
+    document.querySelector('#overlay').insertAdjacentHTML('beforeend','<div id="protected" aria-hidden="true" data-app-shell-fade style="background:red"></div>');
+  } });
+  try {
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+    const color = s => page.locator(s).evaluate(el => getComputedStyle(el).backgroundColor);
+    assert.equal(await color('#root'), 'rgba(245, 248, 249, 0.4)');
+    assert.equal(await color('#backing'), 'rgba(0, 0, 0, 0)');
+    assert.equal(await color('#fade'), 'rgba(0, 0, 0, 0)');
+    assert.equal(await color('#protected'), 'rgb(255, 0, 0)');
+    assert.equal(await page.evaluate(async () => {
+      let count = 0;
+      const original = document.querySelectorAll;
+      document.querySelectorAll = function (...args) { count++; return original.apply(this, args); };
+      const text = document.querySelector('main').appendChild(document.createElement('span'));
+      for (let n=0; n<30; n++) {
+        text.append('fragment');
+        text.className = 'token-' + n;
+        await Promise.resolve();
+      }
+      document.querySelectorAll = original;
+      return count;
+    }), 0);
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    assert.equal(await color('#root'), 'rgba(17, 23, 29, 0.4)');
+    await page.evaluate(() => window.__codexOpenSea.dispose());
+    assert.equal(await color('#backing'), 'rgb(255, 0, 0)');
+  } finally { await page.close(); }
+});

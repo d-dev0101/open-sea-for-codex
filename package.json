@@ -1,6 +1,6 @@
 {
   "name": "codex-open-sea",
-  "version": "0.1.0-beta.1",
+  "version": "0.2.0-beta.1",
   "private": true,
   "description": "Open Sea for Codex · 动态海洋与本地壁纸控制端 / Local ocean and wallpaper companion",
   "main": "src/main.cjs",

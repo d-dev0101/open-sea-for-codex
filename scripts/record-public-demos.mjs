@@ -38,6 +38,7 @@ const files = new Map([
   ['/', ['scripts/public-demo.html','text/html; charset=utf-8']],
   ['/icon.svg', ['assets/icon.svg','image/svg+xml']],
   ['/ui/index.html', ['ui/index.html','text/html; charset=utf-8']],
+  ['/dist/ocean-preview.jpg', ['runtime/ocean-preview.jpg','image/jpeg']],
   ['/ui/style.css', ['ui/style.css','text/css; charset=utf-8']],
   ['/ui/app.js', ['ui/app.js','text/javascript; charset=utf-8']],
   ...['aurora','dunes','coast'].map(name => [`/ui/presets/${name}.svg`,[`ui/presets/${name}.svg`,'image/svg+xml']]),

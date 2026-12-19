@@ -44,17 +44,17 @@
     }
   };
   Object.assign(words.zh, {
+    resetValues:"重置", rawView:"壁纸", controlsTitle:"效果调节", themesTitle:"壁纸", originalArtwork:"选择即可预览",
+    statusDetail:"设置保存在这台电脑上", importImage:"导入图片", importVideo:"导入视频",
     videoBuffering:"视频缓冲中 · 保留当前画面",
-    eyebrow:"你的工作空间", heading:"让风景，留在专注里。", intro:"真实海洋 · 本地壁纸\n从菜单栏，随时换一片风景。",
-    makeYours:"精细调节", controlsTitle:"光线与质感", themesTitle:"选择你的风景", originalArtwork:"动态海洋 / 图片 / 本地视频",
     previewNote:"Codex 布局示意，透明度实时预览；不读取真实对话。", staticPreviewNote:"静态壁纸 · Codex 布局示意，透明度实时预览。", videoPreviewNote:"本地视频循环播放 · Codex 布局示意，透明度实时预览。",
     layoutPreview:"CODEX 布局预览", mockNew:"新建任务", mockSearch:"搜索", mockAutomations:"自动化", mockSkills:"技能", mockProjects:"项目", mockTask:"我的新任务", mockExample:"预览工作区", mockSettings:"设置", mockWelcome:"下一步，想做什么？", mockWorkspace:"open-sea ⌄", mockPrompt:"描述一个任务，从这里开始。", mockModel:"默认模型", mockFootnote:"本地预览 · 示例内容",
     systemVideos:"Mac 动态壁纸", wallpaperHelp:"在系统墙纸设置中下载，回来后自动识别。", openWallpaperSettings:"去系统下载 ↗", refreshWallpapers:"刷新", refreshingWallpapers:"正在查找本机壁纸…", openingWallpaperSettings:"正在打开系统墙纸设置…", wallpaperCount:"已找到 {count} 款本机视频 · 点击即可应用", noSystemVideos:"暂未找到完整下载的视频。请先到系统墙纸设置下载，完成后返回刷新。", wallpaperUnsupported:"Windows 可通过「导入动态视频」选择自己的 MP4、MOV 或 WebM。", videoPrivacy:"Apple 壁纸保存在本机，不随项目上传或分发。"
   });
   Object.assign(words.en, {
+    resetValues:"Reset", rawView:"Wallpaper", controlsTitle:"Adjustments", themesTitle:"Wallpapers", originalArtwork:"Select to preview",
+    statusDetail:"Settings are saved on this device", importImage:"Add image", importVideo:"Add video", pauseDynamic:"Pause motion", resumeDynamic:"Resume motion",
     videoBuffering:"Buffering · keeping the current frame",
-    eyebrow:"YOUR WORKSPACE", heading:"A better view. Room to focus.", intro:"Live ocean · Local wallpapers\nAlways within reach, in your menu bar.",
-    makeYours:"FINE TUNE", controlsTitle:"Light & material", themesTitle:"Choose your scenery", originalArtwork:"Live ocean / Images / Local videos",
     previewNote:"Illustrative Codex layout with live opacity. No real conversations are read.", staticPreviewNote:"Still wallpaper · Illustrative Codex layout with live opacity.", videoPreviewNote:"Looping local video · Illustrative Codex layout with live opacity.",
     layoutPreview:"CODEX LAYOUT PREVIEW", mockNew:"New task", mockSearch:"Search", mockAutomations:"Automations", mockSkills:"Skills", mockProjects:"Projects", mockTask:"My new task", mockExample:"Preview workspace", mockSettings:"Settings", mockWelcome:"What shall we build next?", mockWorkspace:"open-sea ⌄", mockPrompt:"Describe a task to get started.", mockModel:"Default model", mockFootnote:"Local preview · Example content",
     systemVideos:"Mac dynamic wallpapers", wallpaperHelp:"Download in System Settings; return here to discover it.", openWallpaperSettings:"Download in Settings ↗", refreshWallpapers:"Refresh", refreshingWallpapers:"Looking for local wallpapers…", openingWallpaperSettings:"Opening Wallpaper settings…", wallpaperCount:"{count} local videos found · Click to apply", noSystemVideos:"No complete videos found. Download in Wallpaper settings, then return to refresh.", wallpaperUnsupported:"On Windows, use Import a video to choose your own MP4, MOV or WebM.", videoPrivacy:"Apple wallpapers stay on this Mac and are not uploaded or distributed."
@@ -118,6 +118,8 @@
     const list = $("system-wallpapers");
     document.body.dataset.platform=media.platform || "preview";
     const supported=native && media.systemWallpapersSupported;
+    $("library-button").hidden = !supported;
+    if (!supported && $("library").open) $("library").close();
     $("open-wallpaper-settings").hidden=!supported;
     $("refresh-wallpapers").hidden=!native || media.platform==='win32';
     $("wallpaper-help").textContent=t(media.platform==='win32'?"wallpaperUnsupported":"wallpaperHelp");
@@ -140,7 +142,10 @@
       button.dataset.systemVideo = item.id;
       button.textContent = item.name;
       if (item.bytes) button.title = `${(item.bytes / 1024 / 1024).toFixed(0)} MiB`;
-      button.addEventListener("click", () => importVideo(item.id));
+      button.addEventListener("click", () => {
+        $("library").close();
+        importVideo(item.id);
+      });
       list.append(button);
     }
   }
@@ -169,6 +174,7 @@
     const settingsLocked = pendingImports > 0;
     document.querySelectorAll('input[type="range"], input[name="theme"], [data-locale], #pause-button').forEach((control) => { control.disabled = settingsLocked; });
     for (const id of ["wave", "daylight"]) { $(id).disabled = settingsLocked || settings.theme !== "ocean"; $(id).title = settings.theme === "ocean" ? "" : t("oceanOnly"); }
+    $("reset-values").disabled = settingsLocked;
     $("pause-button").disabled = settingsLocked || !["ocean", "video"].includes(settings.theme);
     $("theme-options").setAttribute("aria-busy", String(settingsLocked));
     $("launch-button").setAttribute("aria-busy", String(busyCount > 0));
@@ -194,11 +200,7 @@
     writeText($("preview-feedback-detail"), detail);
   }
 
-  function render() {
-    document.documentElement.lang = settings.locale === "zh" ? "zh-CN" : "en";
-    document.title = settings.locale === "zh" ? "Open Sea · Codex 海洋皮肤" : "Open Sea · a skin for Codex";
-    document.querySelectorAll("[data-i18n]").forEach((element) => writeText(element, t(element.dataset.i18n)));
-    document.querySelectorAll("[data-locale]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.locale === settings.locale)));
+  function renderLevels() {
     for (const key of ["wave", "daylight", "opacity"]) {
       $(key).value = String(settings[key]);
       const fill = key === "opacity" ? (settings[key] - 15) / 75 * 100 : settings[key];
@@ -206,15 +208,26 @@
       $(`${key}-value`).textContent = `${settings[key]}${key === "opacity" ? "%" : ""}`;
       $(key).setAttribute("aria-valuetext", `${settings[key]}${key === "opacity" ? "%" : " / 100"}`);
     }
+    $("scene").style.setProperty("--preview-opacity", String(settings.opacity / 100));
+  }
+
+  function render() {
+    document.documentElement.lang = settings.locale === "zh" ? "zh-CN" : "en";
+    document.title = settings.locale === "zh" ? "Open Sea · Codex 海洋皮肤" : "Open Sea · a skin for Codex";
+    document.querySelectorAll("[data-i18n]").forEach((element) => writeText(element, t(element.dataset.i18n)));
+    document.querySelectorAll("[data-locale]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.locale === settings.locale)));
+    renderLevels();
     document.querySelectorAll('input[name="theme"]').forEach((input) => { input.checked = input.value === settings.theme; });
     const scene = $("scene");
+    if (scene.dataset.theme !== settings.theme && !reducedMotion.matches) {
+      scene.animate([{opacity:.72,scale:".985"}, {opacity:1,scale:"1"}], {duration:320,easing:"ease-out"});
+    }
     scene.dataset.theme = settings.theme;
-    scene.style.setProperty("--preview-opacity", String(settings.opacity / 100));
+    document.body.dataset.theme = settings.theme;
     scene.setAttribute("aria-label", t("previewAria").replace("{theme}", t(settings.theme)));
     $("scene-image").style.backgroundImage = settings.theme === "custom" && settings.imageData ? `url("${settings.imageData}")` : ["aurora", "dunes", "coast"].includes(settings.theme) ? `url("./presets/${settings.theme}.svg")` : "none";
     $("preview-title").textContent = settings.theme === "video" && settings.videoName ? settings.videoName : t(settings.theme);
-    $("preview-description").textContent = t(`${settings.theme}Description`);
-    $("scene-index").textContent = ["custom", "video"].includes(settings.theme) ? "YOU" : String(THEMES.indexOf(settings.theme) + 1).padStart(2, "0");
+
     $("pause-button").setAttribute("aria-pressed", String(settings.paused));
     $("pause-label").textContent = t(settings.paused ? "resumeDynamic" : "pauseDynamic");
     $("pause-icon").textContent = settings.paused ? "▷" : "Ⅱ";
@@ -269,7 +282,7 @@
   }
 
   async function pollState() {
-    if (!native || stopped || polling || document.hidden || busyCount > 0 || applyTimer !== null) return;
+    if (!native || stopped || polling || !nativePreviewVisible || document.hidden || busyCount > 0 || applyTimer !== null) return;
     polling = true;
     const requestEpoch = operationEpoch;
     const requestRevision = revision;
@@ -336,12 +349,20 @@
     // Import changes theme/imageData on the native side. Keep its entire
     // settings transaction exclusive so no stale apply can erase the image.
     if (pendingImports > 0) { render(); return; }
-    settings = normalizeSettings({ ...settings, ...patch });
+    // Range events can arrive at display refresh rate. Avoid revalidating a
+    // multi-megabyte wallpaper and rebuilding the gallery on every tick.
+    const levelsOnly = Object.keys(patch).every(key => ["wave", "daylight", "opacity"].includes(key));
+    settings = levelsOnly ? { ...settings, ...patch } : normalizeSettings({ ...settings, ...patch });
     revision += 1;
     if (native) for (const key of Object.keys(patch)) {
       if (Object.hasOwn(DEFAULTS, key)) dirty.set(key, { value:settings[key], revision });
     }
-    render();
+    if (levelsOnly) {
+      renderLevels();
+      if (settings.theme === "ocean" && ("wave" in patch || "daylight" in patch)) {
+        previewEngine?.update({wave:settings.wave, daylight:settings.daylight});
+      }
+    } else render();
     if (native) {
       if (applyTimer !== null) window.clearTimeout(applyTimer);
       applyTimer = window.setTimeout(applyNow, 220);
@@ -354,6 +375,45 @@
   }
   document.querySelectorAll('input[name="theme"]').forEach((input) => input.addEventListener("change", () => { if (input.checked) changed({ theme: input.value }); }));
   document.querySelectorAll("[data-locale]").forEach((button) => button.addEventListener("click", () => changed({ locale: button.dataset.locale })));
+  $("reset-values").addEventListener("click", () => changed(settings.theme === "ocean"
+    ? { wave:DEFAULTS.wave, daylight:DEFAULTS.daylight, opacity:DEFAULTS.opacity }
+    : { opacity:DEFAULTS.opacity }));
+  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
+    const raw = button.dataset.view === "wallpaper";
+    $("scene").classList.toggle("raw", raw);
+    document.querySelectorAll("[data-view]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+  }));
+  // A small, static normal map bends the backdrop at the edges. Never
+  // sample the user's image or render a second ocean for the glass.
+  function prepareLens() {
+    const lens = document.createElement("canvas");
+    lens.width = 160;
+    lens.height = 224;
+    const ctx = lens.getContext("2d");
+    if (!ctx) return;
+    const pixels = ctx.createImageData(lens.width, lens.height);
+    const slope = distance => Math.max(0, 1 - distance / 15) ** 2;
+    for (let y = 0; y < lens.height; y++) {
+      for (let x = 0; x < lens.width; x++) {
+        const offset = (y * lens.width + x) * 4;
+        pixels.data[offset] = 128 + 118 * (slope(x) - slope(lens.width - x - 1));
+        pixels.data[offset + 1] = 128 + 118 * (slope(y) - slope(lens.height - y - 1));
+        pixels.data[offset + 3] = 255;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    $("lens-map").setAttribute("href", lens.toDataURL());
+    document.querySelector(".controls").classList.add("lens");
+  }
+  prepareLens();
+  // Keep the moving highlight confined to the active glass surface.
+  for (const surface of document.querySelectorAll(".controls, .button-primary")) {
+    surface.addEventListener("pointermove", event => {
+      if (reducedMotion.matches || event.target.matches("input")) return;
+      const box = surface.getBoundingClientRect();
+      surface.style.setProperty("--glint", ((event.clientX - box.left) / box.width * 100).toFixed(1) + "%");
+    });
+  }
   $("pause-button").addEventListener("click", () => changed({ paused: !settings.paused }));
   $("dismiss-error").addEventListener("click", () => { dismissedError = $("error-message").textContent; renderStatus(); });
   $("launch-button").addEventListener("click", () => {
@@ -385,6 +445,13 @@
     if (applyTimer !== null) applyNow();
     perform(() => systemId === null ? api.importVideo() : api.importSystemVideo(systemId), "importingVideo");
   }
+  $("library-button").addEventListener("click", () => $("library").showModal());
+  $("library-close").addEventListener("click", () => $("library").close());
+  $("library").addEventListener("click", event => {
+    if (event.target !== $("library")) return;
+    const box = event.target.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) event.target.close();
+  });
   $("refresh-wallpapers").addEventListener("click",()=>{
     if(native && !busyCount && typeof api.refreshSystemWallpapers==='function')perform(()=>api.refreshSystemWallpapers(),"refreshingWallpapers");
   });
@@ -434,6 +501,7 @@
       if (stopped) return;
       nativePreviewVisible = visible;
       previewEngine?.setVisible(visible);
+      if (visible) pollState();
     });
     if (typeof api.onStateChanged === "function") unsubscribeState = api.onStateChanged(result => {
       if (stopped) return;

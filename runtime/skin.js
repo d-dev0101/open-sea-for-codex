@@ -65,7 +65,13 @@ if (!window[KEY]) {
       backdrop-filter:blur(12px) !important;
     }
     html[data-open-sea="active"] [data-open-sea-part="composer"]:not([data-composer-surface-variant][data-composer-radius-variant]) :is([class*="_ComposerLayoutBody_"],[data-composer-footer-responsive]) { background:transparent !important; }
-    html[data-open-sea="active"] [data-app-shell-main-content-top-fade]:not(:has(*)) { background:none !important; }
+    /* December desktop shell paints an extra backing behind the main
+       surface. Only clear empty decorative layers, never floating panels. */
+    html[data-open-sea="active"] :is([data-app-shell-main-content-top-fade],
+      [data-open-sea-part="frame"] [data-app-shell-surface-backing][aria-hidden="true"],
+      [data-open-sea-part="main"] [data-app-shell-fade][aria-hidden="true"]):empty:not(:is(dialog,[role="dialog"],[role="menu"],[aria-modal="true"]) *) {
+      background:none !important;
+    }
   `;
   sheet.replaceSync(css);
   const rootStyle = new CSSStyleSheet();
@@ -90,10 +96,16 @@ if (!window[KEY]) {
       error:currentVideo ? currentVideo.error : error, ocean:oceanStatus, video:currentVideo,
       parts: Object.fromEntries(Object.keys(PARTS).map(k => [k, document.querySelectorAll(`[${ATTR}="${k}"]`).length])) };
   }
+  let lastAppearance;
   function appearance() {
     if (disposed) return;
-    const light = document.documentElement.classList.contains('electron-light') ||
-      (!document.documentElement.classList.contains('electron-dark') && colorScheme.matches);
+    const root = document.documentElement;
+    const theme = root.dataset.theme;
+    const light = theme === 'light' || (theme !== 'dark' &&
+      (root.classList.contains('electron-light') || (!root.classList.contains('electron-dark') && colorScheme.matches)));
+    const signature = light + "/" + settings.opacity;
+    if (lastAppearance === signature) return;
+    lastAppearance = signature;
     rootStyle.replaceSync(`html[data-open-sea="active"] { --open-sea-rgb:${light ? '245 248 249' : '17 23 29'}; --open-sea-edge-rgb:${light ? '17 23 29' : '245 248 249'}; --open-sea-alpha:${settings.opacity/100}; }`);
   }
   function restoreMark(element, previous) {
@@ -316,13 +328,32 @@ if (!window[KEY]) {
       } else ocean.update(settings);
     } else { disposeOcean(); error = null; }
   }
-  const observer = new MutationObserver(schedule);
+  // Streamed text and unrelated class changes must not scan every pane.
+  const surfaceSelector = [...Object.values(PARTS), OVERLAY].join(",");
+  const observer = new MutationObserver(records => {
+    if (scheduled || disposed) return;
+    for (const record of records) {
+      if (record.type === "attributes") {
+        if (record.attributeName !== "class" || marked.has(record.target) || record.target.matches(surfaceSelector)) return schedule();
+        continue;
+      }
+      for (const nodes of [record.addedNodes, record.removedNodes]) {
+        for (const node of nodes) {
+          if (node.nodeType !== 1) continue;
+          if (node === host || node === document.body || marked.has(node) ||
+              node.matches(surfaceSelector) || node.querySelector(surfaceSelector) ||
+              node.closest('[role="main"]')) return schedule();
+        }
+      }
+      if (record.target.closest?.('[role="main"]')) return schedule();
+    }
+  });
   observer.observe(document.documentElement, { childList:true, subtree:true, attributes:true,
     attributeFilter:['class','role','aria-modal','data-app-shell-main-surface','data-app-shell-header-edge-scroll',
       'data-composer-surface-variant','data-composer-radius-variant','data-app-shell-page-surface','data-testid',
       'data-app-shell-frame','data-app-shell-titlebar','data-app-shell-main-titlebar','data-window-titlebar'] });
   const appearanceObserver = new MutationObserver(appearance);
-  appearanceObserver.observe(document.documentElement, {attributes:true,attributeFilter:['class']});
+  appearanceObserver.observe(document.documentElement, {attributes:true,attributeFilter:['class','data-theme']});
   colorScheme.addEventListener('change', appearance);
   document.addEventListener('visibilitychange', syncVideoPlayback);
   window[KEY] = {

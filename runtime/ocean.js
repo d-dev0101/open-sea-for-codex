@@ -24,7 +24,7 @@ function oceanSettings(value, previous = { wave:56, daylight:55, paused:false })
 }
 
 /** An isolated ocean surface. No host UI or global renderer state is modified. */
-export function createOcean(container, initial = {}, { onReady, onError } = {}) {
+export function createOcean(container, initial = {}, { onReady, onError, preview = false } = {}) {
   let settings = oceanSettings(initial), current;
   let disposed = false, retrying = false, retried = false, ready = false, generation = 0;
   let firstFailure = null;
@@ -42,6 +42,7 @@ export function createOcean(container, initial = {}, { onReady, onError } = {}) 
   function start(forceWebGL = false) {
     const epoch = ++generation;
     current = createOceanAttempt(container, settings, {
+      preview,
       onReady() {
         if (disposed || epoch !== generation) return;
         ready = true;
@@ -79,7 +80,7 @@ export function createOcean(container, initial = {}, { onReady, onError } = {}) 
     dispose() { if (!disposed) { disposed = true; current.dispose(); } } };
 }
 
-function createOceanAttempt(container, initial, { onReady, onError }, forceWebGL) {
+function createOceanAttempt(container, initial, { onReady, onError, preview }, forceWebGL) {
   if (!container || typeof container.appendChild !== 'function') {
     throw new TypeError('createOcean requires a DOM container');
   }
@@ -394,6 +395,12 @@ function createOceanAttempt(container, initial, { onReady, onError }, forceWebGL
   let pixelRatioCap = REDUCED_MOTION ? 0.9 : LOW_END_DEVICE ? 1 : 1.5;
   let frameRateCap = REDUCED_MOTION ? 20 : LOW_END_DEVICE ? 30 : 60;
   let targetFPS = REDUCED_MOTION ? 18 : LOW_END_DEVICE ? 28 : 40;
+  // The small companion preview need not duplicate full-window GPU work.
+  if (preview) {
+    pixelRatioCap = Math.min(pixelRatioCap, 1.2);
+    frameRateCap = Math.min(frameRateCap, 30);
+    targetFPS = Math.min(targetFPS, 28);
+  }
   let lastFrameAt = null;
   let fpsStart = 0;
   let fpsFrames = 0;

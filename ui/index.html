@@ -12,15 +12,27 @@
     <script src="./app.js" defer></script>
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <filter id="lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage id="lens-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="42" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+    </svg>
     <div class="app-shell">
       <header class="topbar">
         <a class="wordmark" href="#main" aria-label="Open Sea">
           <svg viewBox="0 0 40 30" width="36" height="28" aria-hidden="true"><path d="M2 11c6-9 12 9 18 0s12 9 18 0M2 21c6-9 12 9 18 0s12 9 18 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
           <span>open sea<span class="wordmark-dot">.</span></span><span class="brand-caption">FOR CODEX</span>
         </a>
+        <div class="preview-switch switch" role="group" aria-label="Preview / 预览">
+          <button type="button" data-view="workspace" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16"/></svg>Codex</button>
+          <button type="button" data-view="wallpaper" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 16l6-6 7 9m-3-4 3-3 5 5M16 8h.1"/></svg><span data-i18n="rawView">壁纸</span></button>
+        </div>
         <div class="topbar-right">
           <span id="connection" class="connection"><span class="connection-dot" aria-hidden="true"></span><span id="connection-label" data-i18n="connecting">正在连接</span></span>
-          <div class="language-switch" role="group" aria-label="语言 / Language">
+          <div class="language-switch switch" role="group" aria-label="语言 / Language">
             <button type="button" class="language-button" data-locale="zh" aria-pressed="true" lang="zh-CN">中</button>
             <button type="button" class="language-button" data-locale="en" aria-pressed="false" lang="en">EN</button>
           </div>
@@ -28,17 +40,12 @@
       </header>
 
       <main id="main" tabindex="-1">
-        <div class="intro">
-          <div><p class="eyebrow" data-i18n="eyebrow">A LITTLE ROOM TO BREATHE</p><h1 data-i18n="heading">把海，带到你的桌面。</h1></div>
-          <p class="intro-note" data-i18n="intro">为 Codex 换一片风景，<br>让专注慢慢发生。</p>
-        </div>
-
         <div class="workspace">
           <section class="scene-section" aria-labelledby="preview-title">
             <div id="scene" class="scene" data-theme="ocean" role="group" aria-label="海洋皮肤效果预览">
               <div class="scene-image" id="scene-image"></div>
               <div id="ocean-preview" class="ocean-preview" aria-hidden="true"></div>
-              <div class="preview-topline"><span class="preview-tag"><span aria-hidden="true"></span><span id="preview-kind">海洋实时预览</span></span><span class="preview-layout-label" data-i18n="layoutPreview">CODEX 布局预览</span></div>
+              <div class="preview-topline"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="preview-tag"><span aria-hidden="true"></span><span id="preview-kind">海洋实时预览</span></span><span class="preview-layout-label" data-i18n="layoutPreview">CODEX 布局预览</span></div>
               <div id="preview-feedback" class="preview-feedback" role="status" aria-live="polite"><p id="preview-feedback-title">正在加载真实海洋…</p><p id="preview-feedback-detail"></p></div>
               <div class="codex-preview" aria-hidden="true">
                 <aside class="codex-sidebar">
@@ -60,26 +67,28 @@
                   <div class="codex-footnote" data-i18n="mockFootnote">本地预览 · 示例内容</div>
                 </div>
               </div>
-              <div class="scene-caption"><p id="preview-title">海洋</p><span id="preview-description">海风很轻，思绪很远。</span></div>
-              <div class="scene-bottomline"><span>OPEN SEA / <span id="scene-index">01</span></span><span id="motion-label">正在加载真实海洋…</span></div>
+              <div class="scene-bottomline"><span id="motion-label"></span></div>
             </div>
-            <p id="preview-note" class="preview-disclaimer">与 Codex 皮肤共用原版海洋渲染器。玻璃不透明度应用于客户端界面。</p>
+            <p id="preview-note" class="visually-hidden">与 Codex 皮肤共用原版海洋渲染器。玻璃不透明度应用于客户端界面。</p>
           </section>
 
           <section class="controls" aria-labelledby="controls-title">
-            <div class="section-heading"><div><p class="eyebrow" data-i18n="makeYours">MAKE IT YOURS</p><h2 id="controls-title" data-i18n="controlsTitle">刚刚好的海面</h2></div><span class="section-symbol" aria-hidden="true">↗</span></div>
+            <div class="section-heading">
+              <div><h1 id="preview-title">海洋</h1><p id="controls-title" data-i18n="controlsTitle">调整效果</p></div>
+              <button type="button" id="reset-values"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg><span data-i18n="resetValues">重置</span></button>
+            </div>
             <div class="slider-control">
-              <div class="slider-heading"><label for="wave" data-i18n="wave">波浪起伏</label><output id="wave-value" for="wave">56</output></div>
+              <div class="slider-heading"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7q2-3 5 0t5 0 5 0 5 0M2 12q2-3 5 0t5 0 5 0 5 0M2 17q2-3 5 0t5 0 5 0 5 0"/></svg><label for="wave" data-i18n="wave">波浪起伏</label><output id="wave-value" for="wave">56</output></div>
               <input id="wave" type="range" min="0" max="100" value="56" step="1">
               <div class="slider-endpoints" aria-hidden="true"><span data-i18n="waveLow">平静</span><span data-i18n="waveHigh">轻涌</span></div>
             </div>
             <div class="slider-control">
-              <div class="slider-heading"><label for="daylight" data-i18n="daylight">日光明暗</label><output id="daylight-value" for="daylight">55</output></div>
+              <div class="slider-heading"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><label for="daylight" data-i18n="daylight">日光明暗</label><output id="daylight-value" for="daylight">55</output></div>
               <input id="daylight" type="range" min="0" max="100" value="55" step="1">
               <div class="slider-endpoints" aria-hidden="true"><span data-i18n="daylightLow">暮色</span><span data-i18n="daylightHigh">晴昼</span></div>
             </div>
             <div class="slider-control">
-              <div class="slider-heading"><label for="opacity" data-i18n="opacity">玻璃不透明度</label><output id="opacity-value" for="opacity">40%</output></div>
+              <div class="slider-heading"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v18m3-16v14m3-12v10"/></svg><label for="opacity" data-i18n="opacity">玻璃不透明度</label><output id="opacity-value" for="opacity">40%</output></div>
               <input id="opacity" type="range" min="15" max="90" value="40" step="1">
               <div class="slider-endpoints" aria-hidden="true"><span data-i18n="opacityLow">更通透</span><span data-i18n="opacityHigh">更实</span></div>
             </div>
@@ -88,22 +97,23 @@
         </div>
 
         <section class="themes-section" aria-labelledby="themes-title">
-          <div class="themes-heading"><h2 id="themes-title" data-i18n="themesTitle">或者，换一片风景</h2><span data-i18n="originalArtwork">原创风景 · 为专注而作</span></div>
+          <div class="themes-heading"><h2 id="themes-title" data-i18n="themesTitle">或者，换一片风景</h2><button type="button" id="library-button" aria-haspopup="dialog" class="small-button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 21h8M3 13q3-5 8-2t10-2"/></svg><span data-i18n="systemVideos">Mac 动态壁纸</span> ›</button></div>
           <fieldset class="theme-options" id="theme-options"><legend class="visually-hidden" data-i18n="chooseTheme">选择背景</legend>
-            <label class="theme-card" data-theme="ocean"><input type="radio" name="theme" value="ocean" checked><span class="theme-thumbnail thumbnail-ocean"><span class="ocean-thumbnail-symbol" aria-hidden="true">≈</span><span class="theme-check" aria-hidden="true">✓</span></span><span class="theme-label"><span data-i18n="ocean">海洋</span><span class="theme-note" data-i18n="default">默认</span></span></label>
+            <label class="theme-card" data-theme="ocean"><input type="radio" name="theme" value="ocean" checked><span class="theme-thumbnail thumbnail-ocean"><span class="ocean-thumbnail-symbol" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-check" aria-hidden="true">✓</span></span><span class="theme-label"><span data-i18n="ocean">海洋</span><span class="theme-note" data-i18n="default">默认</span></span></label>
             <label class="theme-card" data-theme="aurora"><input type="radio" name="theme" value="aurora"><span class="theme-thumbnail"><img src="./presets/aurora.svg" alt="" draggable="false"><span class="theme-check" aria-hidden="true">✓</span></span><span class="theme-label"><span data-i18n="aurora">极光</span><span class="theme-note">02</span></span></label>
             <label class="theme-card" data-theme="dunes"><input type="radio" name="theme" value="dunes"><span class="theme-thumbnail"><img src="./presets/dunes.svg" alt="" draggable="false"><span class="theme-check" aria-hidden="true">✓</span></span><span class="theme-label"><span data-i18n="dunes">沙丘</span><span class="theme-note">03</span></span></label>
             <label class="theme-card" data-theme="coast"><input type="radio" name="theme" value="coast"><span class="theme-thumbnail"><img src="./presets/coast.svg" alt="" draggable="false"><span class="theme-check" aria-hidden="true">✓</span></span><span class="theme-label"><span data-i18n="coast">海岸</span><span class="theme-note">04</span></span></label>
-            <button id="import-button" type="button" class="import-card"><span class="import-thumbnail" id="import-thumbnail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span class="import-plus" aria-hidden="true">＋</span></span><span class="theme-label"><span id="import-label" data-i18n="importImage">导入自己的图片</span><span class="theme-note">↗</span></span></button>
+            <button id="import-button" type="button" class="import-card"><span class="import-thumbnail" id="import-thumbnail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span class="theme-label"><span id="import-label" data-i18n="importImage">导入自己的图片</span><span class="theme-note">↗</span></span></button>
             <button id="import-video-button" type="button" class="import-card"><span class="import-thumbnail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 8 6 4-6 4Z"/></svg></span><span class="theme-label"><span id="import-video-label" data-i18n="importVideo">导入动态视频</span><span class="theme-note">↗</span></span></button>
           </fieldset>
           <input id="preview-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true">
-          <div class="system-video-section">
+          <dialog class="system-video-section" id="library" aria-labelledby="system-videos-title">
+            <button id="library-close" type="button" aria-label="关闭 / Close">×</button>
             <div class="system-heading"><div><h3 id="system-videos-title" data-i18n="systemVideos">Mac 动态壁纸</h3><p id="wallpaper-help" data-i18n="wallpaperHelp">在系统设置下载，回到这里即可选择。</p></div><div class="system-actions"><button id="refresh-wallpapers" type="button" class="small-button" data-i18n="refreshWallpapers">刷新</button><button id="open-wallpaper-settings" type="button" class="small-button" data-i18n="openWallpaperSettings">去系统下载 ↗</button></div></div>
             <p id="system-wallpaper-status" class="media-note" role="status"></p>
             <div id="system-wallpapers" class="system-wallpapers" role="group" aria-labelledby="system-videos-title"></div>
             <p class="media-note" data-i18n="videoPrivacy">视频仅在本机使用；Apple 视频不随项目分发。</p>
-          </div>
+          </dialog>
         </section>
 
         <div id="error-box" class="error-box" role="alert" hidden><span aria-hidden="true">!</span><p id="error-message"></p><button id="dismiss-error" type="button" data-i18n="dismiss">知道了</button></div>
