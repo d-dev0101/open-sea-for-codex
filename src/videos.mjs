@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
@@ -152,7 +153,7 @@ function parseCatalog(value) {
   return entries;
 }
 
-function readRange(headers, size) {
+function readRange(headers, size, limit = MAX_VIDEO_CHUNK_BYTES) {
   let value;
   if (headers && typeof headers.get === 'function') value = headers.get('range') ?? undefined;
   else if (headers && typeof headers === 'object') {
@@ -162,7 +163,7 @@ function readRange(headers, size) {
       value = headers[key];
     }
   }
-  if (value === undefined) return { start: 0, end: Math.min(size, MAX_VIDEO_CHUNK_BYTES) - 1 };
+  if (value === undefined) return { start: 0, end: Math.min(size, limit) - 1, partial:false };
   if (typeof value !== 'string' || value.length > 128 || /[\u0000-\u001f\u007f]/u.test(value)) return null;
   const match = /^bytes=(\d*)-(\d*)$/iu.exec(value.trim());
   if (!match || !match[1] && !match[2]) return null;
@@ -176,7 +177,7 @@ function readRange(headers, size) {
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) return null;
     end = Math.min(end, size - 1);
   }
-  return { start, end: Math.min(end, start + MAX_VIDEO_CHUNK_BYTES - 1) };
+  return { start, end: Math.min(end, start + limit - 1), partial:true };
 }
 
 function emptyResponse(responseCode, headers = []) {
@@ -574,7 +575,12 @@ export class VideoLibrary {
     });
   }
 
-  async respond({ url, method, headers, signal } = {}) {
+  // Only the local Electron protocol can consume a Web stream. Keep CDP
+  // fulfillment bounded regardless of the fields supplied by its caller.
+  respond(request) { return this._respond(request, false); }
+  streamPreview(request) { return this._respond(request, true); }
+
+  async _respond({ url, method, headers, signal } = {}, stream) {
     let opened;
     try {
       abortIfNeeded(signal);
@@ -582,7 +588,7 @@ export class VideoLibrary {
       const prefixes = [`open-sea-media://${this.token}/`, `https://127.0.0.1/open-sea-media/${this.token}/`];
       const prefix = prefixes.find(value => url.startsWith(value));
       const id = prefix ? url.slice(prefix.length) : '';
-      if (!ID.test(id)) return emptyResponse(404);
+      if (!ID.test(id) || (stream && prefix!==prefixes[0])) return emptyResponse(404);
       if (method !== 'GET' && method !== 'HEAD') return emptyResponse(405);
       await this.init();abortIfNeeded(signal);
       const entry = this._entries.get(id);
@@ -593,8 +599,19 @@ export class VideoLibrary {
         { name: 'Content-Type', value: entry.mime }, { name: 'Accept-Ranges', value: 'bytes' }, { name: 'Cache-Control', value: 'no-store' },
       ];
       if (method === 'HEAD') return { responseCode: 200, responseHeaders: [...responseHeaders, { name: 'Content-Length', value: String(entry.bytes) }] };
-      const range = readRange(headers, entry.bytes);
+      const range = readRange(headers, entry.bytes, stream ? entry.bytes : MAX_VIDEO_CHUNK_BYTES);
       if (!range) return emptyResponse(416, [{ name: 'Content-Range', value: `bytes */${entry.bytes}` }, { name: 'Accept-Ranges', value: 'bytes' }]);
+      if(stream){
+        // A short 206 for bytes=0- is treated as EOF by the custom protocol.
+        // Stream through the requested end with backpressure for large files.
+        const {start,end,partial}=range;
+        const source=opened.file.createReadStream({start,end,highWaterMark:256*1024,signal,autoClose:true});
+        const body=Readable.toWeb(source,{strategy:{highWaterMark:1}});
+        opened=null; // The stream closes its own handle on EOF, error or cancellation.
+        responseHeaders.push({name:'Content-Length',value:String(range.end-range.start+1)});
+        if(partial)responseHeaders.push({name:'Content-Range',value:`bytes ${range.start}-${range.end}/${entry.bytes}`});
+        return {responseCode:partial?206:200,responseHeaders,body};
+      }
       const buffer = Buffer.alloc(range.end - range.start + 1);
       if (await readInto(opened.file, buffer, range.start, signal) !== buffer.length) return emptyResponse(500);
       return { responseCode: 206, responseHeaders: [...responseHeaders,

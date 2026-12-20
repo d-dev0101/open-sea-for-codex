@@ -61,9 +61,9 @@ else app.whenReady().then(async () => {
         return data ? new Response(data,{headers:{'Content-Type':'image/png'}}) : new Response(null,{status:404});
       }
       const range=request.headers.get('range');
-      const response=await videos.respond({url:request.url,method:request.method,
+      const response=await videos.streamPreview({url:request.url,method:request.method,
         headers:range===null?{}:{Range:range},signal:request.signal});
-      return new Response(request.method==='HEAD'||!response.body?null:Buffer.from(response.body,'base64'),
+      return new Response(response.body ?? null,
         {status:response.responseCode,headers:response.responseHeaders.map(({name,value})=>[name,value])});
     } catch { return new Response(null,{status:500}); }
   });

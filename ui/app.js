@@ -124,13 +124,35 @@
   // decoder per tile. Media stays on the companion's private protocol.
   const covers=new Set();
   let drawing=false;
+  function paintCover(canvas,video){
+    if(!canvas.isConnected || !video.videoWidth || video.readyState<2 || video.currentTime<=0)return;
+    canvas.width=320;
+    canvas.height=Math.max(1,Math.min(480,Math.round(320*video.videoHeight/video.videoWidth)));
+    canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+    observer.unobserve(canvas);
+    covers.delete(canvas);
+  }
+  // On a cold start the main player and a tile may compete for the same
+  // decoder. Use the first playing preview frame for the selected tile too.
+  $("ocean-preview").addEventListener("playing",({target})=>{
+    if(target.tagName!=="VIDEO")return;
+    target.addEventListener("timeupdate",()=>{
+      const tile=document.querySelector('.quick-wallpaper[aria-pressed="true"] canvas');
+      if(tile && tile.dataset.clip===target.currentSrc)paintCover(tile,target);
+    },{once:true});
+  },true);
   async function drawCovers(){
     if(drawing)return;
     drawing=true;
     try {
       for(const canvas of covers){
         covers.delete(canvas);
-        if(!canvas.isConnected)continue;
+        if(!canvas.isConnected || canvas.width===320)continue;
+        const current=$("ocean-preview").querySelector("video");
+        if(current?.currentSrc===canvas.dataset.clip && current.readyState>=2 && current.currentTime>0){
+          paintCover(canvas,current);
+          continue;
+        }
         const video=document.createElement("video");
         video.muted=true;
         try {
@@ -139,16 +161,14 @@
             const timeout=setTimeout(done,8000);
             video.onerror=done;
             // loadeddata can precede the first available texture in Electron.
-            if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(done);
+            if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>{
+              if(video.readyState>=2 && video.currentTime>0)done();
+            });
             video.onplaying=()=>setTimeout(done,150);
             video.src=canvas.dataset.clip;
             video.play().catch(done);
           });
-          if(!video.videoWidth || video.readyState<2 || !canvas.isConnected)continue;
-          canvas.width=320;
-          canvas.height=Math.max(1,Math.min(480,Math.round(320*video.videoHeight/video.videoWidth)));
-          canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
-          observer.unobserve(canvas);
+          if(canvas.width!==320)paintCover(canvas,video);
         } finally {video.pause();video.onplaying=video.onerror=null;video.removeAttribute("src");video.load();}
       }
     } finally {drawing=false;}
@@ -165,14 +185,14 @@
     if(item.download || !api?.previewWallpaper)return;
     const play=()=>{
       stopPreview();
-      if(reducedMotion.matches || settings.paused || busyCount || document.hidden)return;
+      if(button.getAttribute("aria-pressed")==="true" || reducedMotion.matches || settings.paused || busyCount || document.hidden)return;
       let stopped=false,url,clip;
       const timer=setTimeout(async()=>{
         const data=item.previewUrl || await api.previewWallpaper(item.id).catch(()=>null);
         if(!data || stopped || document.hidden || !button.isConnected)return;
         url=item.previewUrl || URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
         clip=document.createElement('video');
-        clip.muted=true;clip.loop=true;clip.playsInline=true;clip.src=url;
+        clip.muted=true;clip.loop=false;clip.playsInline=true;clip.src=url;
         clip.className='wallpaper-motion';
         clip.onplaying=()=>clip.classList.add('playing');
         box.prepend(clip);

@@ -507,3 +507,29 @@ test('Windows media helper converts a local movie into an importable MP4', {skip
   assert.ok(saved.videoId);
   assert.equal((await library.wallpaperLibrary()).length,1);
 });
+
+test('companion streams the full requested video past 2 MiB while Codex responses stay bounded', async t=>{
+  const {source,library}=await fixture(t);
+  const data=completeMP4(MAX_VIDEO_CHUNK_BYTES*2+137,'isom');
+  data[data.length-1]=0x26;
+  await fs.writeFile(source,data);
+  const {videoId}=await library.importWallpaper(source);
+  const url=library.previewUrl(videoId);
+  for(const [range,start,end] of [['bytes=0-',0,data.length-1],['bytes=135-',135,data.length-1],
+    ['bytes=20-9999',20,9999],['bytes=-13',data.length-13,data.length-1],[null,0,data.length-1]]){
+    const res=await library.streamPreview({url,method:'GET',headers:range?{range}:{}});
+    assert.equal(res.responseCode,range?206:200);
+    assert.equal(headers(res)['content-length'],String(end-start+1));
+    assert.equal(headers(res)['content-range'],range?`bytes ${start}-${end}/${data.length}`:undefined);
+    assert.deepEqual(Buffer.from(await new Response(res.body).arrayBuffer()),data.subarray(start,end+1));
+  }
+  const canceled=await library.streamPreview({url,method:'GET'});
+  const reader=canceled.body.getReader();
+  assert.ok((await reader.read()).value.length<MAX_VIDEO_CHUNK_BYTES);
+  await reader.cancel();
+  assert.equal((await library.streamPreview({url,method:'HEAD'})).body,undefined);
+  assert.equal((await library.streamPreview({url,method:'GET',headers:{Range:'bytes=99999999-'}})).responseCode,416);
+  assert.equal((await library.streamPreview({url:library.rendererUrl(videoId),method:'GET'})).responseCode,404);
+  const cdp=await library.respond({url:library.rendererUrl(videoId),method:'GET',headers:{Range:'bytes=0-'},stream:true});
+  assert.equal(contents(cdp).length,MAX_VIDEO_CHUNK_BYTES);
+});
