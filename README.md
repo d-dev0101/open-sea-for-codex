@@ -4,13 +4,15 @@
 
 # 🌊 Open Sea for Codex
 
-**给 Codex 的工作区，留一片会动的海。**
+**给 Codex 换上实时海洋，或直接用 Mac 下载好的动态壁纸。**
 
-实时海洋 · 通透玻璃 · 本地动态壁纸 · 菜单栏与系统托盘
+**简体中文** · [English](README.en.md) · [🌊 官网在线体验](https://d-dev0101.github.io/open-sea-for-codex/) · [📖 安装指南](docs/INSTALL.zh.md) · [💬 问题与建议](https://github.com/d-dev0101/open-sea-for-codex/issues)
 
-**简体中文** · [English](README.en.md)
+[🍎 Mac · M 系列 · DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.dmg)　 [🍎 Mac · Intel · DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.dmg)　 [🪟 Windows x64 · EXE 实验版](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-win-x64.exe)
 
-[📦 下载 Beta](https://github.com/d-dev0101/open-sea-for-codex/releases) · [📖 安装指南](docs/INSTALL.zh.md) · [💬 问题与建议](https://github.com/d-dev0101/open-sea-for-codex/issues)
+[![Codex 桌面效果演示，海浪在侧栏和输入框后流动，光线从白昼转向落日](docs/media/codex-ocean.webp)](https://d-dev0101.github.io/open-sea-for-codex/)
+
+<sub>动图使用真实海洋渲染器和模拟的 Codex 工作区，所有会话均为虚构。</sub>
 
 <p>
   <a href="https://github.com/d-dev0101/open-sea-for-codex/releases"><img src="https://img.shields.io/badge/release-v0.2.0--beta.1-3b8b8c" alt="Beta release" /></a>
@@ -22,13 +24,19 @@
 
 </div>
 
-![拖动日光滑块，从午后切到落日，再切回 Codex 看玻璃效果](docs/media/studio-light.webp)
-
-**先看海，再看字。** 点顶部「壁纸」看完整海面，拖动「日光明暗」试试落日。切回「Codex」，看侧栏和输入框里的字是否清晰，再微调玻璃不透明度。
-
 Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载安装包即可，无需终端或 npm 账号。**
 
-[查看大图](docs/media/studio.png) · [演示如何录制](docs/media/README.md) · [兼容性记录](docs/VALIDATION.md)
+## 🍎 把 Mac 动态壁纸用作 Codex 背景
+
+**已经下载过？** 在 Open Sea 点「Mac 动态壁纸」，选中列表里的视频。已连接的 Codex 会在准备好后自动换上背景。还没连接就点「启动带皮肤的 Codex」。
+
+**还没下载？** 点「去系统下载 ↗」，在 macOS「墙纸」里下载喜欢的视频，回到 Open Sea 后列表会自动刷新。
+
+![在 Mac 动态壁纸列表选中本地视频，随后在 Codex 工作区看到动态极光背景](docs/media/mac-wallpaper.webp)
+
+<sub>流程示意使用自制极光视频和模拟工作区。Apple 壁纸保存在你的 Mac 上，不随项目分发。</sub>
+
+首次使用会在本机准备播放副本，下次可复用缓存。[查看支持范围和转换说明](docs/INSTALL.zh.md#使用-mac-动态壁纸)
 
 ## 🚀 三步开始
 
@@ -79,6 +87,12 @@ Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载�
 <details>
 <summary>🌊 展开查看原版海洋动图和高清视频</summary>
 
+![拖动日光滑块，从午后切到落日，再切回 Codex 看玻璃效果](docs/media/studio-light.webp)
+
+**先看海，再看字。** 点顶部「壁纸」看完整海面，拖动「日光明暗」试试落日。切回「Codex」，看侧栏和输入框里的字是否清晰，再微调玻璃不透明度。
+
+[查看大图](docs/media/studio.png) · [演示如何录制](docs/media/README.md) · [兼容性记录](docs/VALIDATION.md)
+
 ![Ocean · 实时海面](docs/media/hero-dark.gif)
 
 ![Controls · 调节波浪与光线](docs/media/controls-demo.gif)
@@ -88,16 +102,6 @@ Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载�
 </details>
 
 图片支持 PNG、JPEG、WebP（最大 10 MiB）；视频支持 MOV、MP4、M4V、WebM（最大 2 GiB），静音循环播放。手动导入视频能否播放，还取决于系统与编码格式。
-
-### 🍎 Mac 系统壁纸怎么用？
-
-**Mac 动态壁纸 → 去系统下载 ↗ → 在 macOS 墙纸设置中下载 → 返回 Open Sea → 选择壁纸。**
-
-首次使用会在本机生成最高 1080p、30 fps 的静音 H.264 播放副本，并显示进度；系统原片保持不变，再次使用可复用缓存。转换工具随 Mac 应用提供，无需另装 ffmpeg 或 Swift。
-
-本机一次约 5 分钟的 4K/240fps 壁纸测试中，首次准备从 **110.5 秒缩短到 36.0 秒**。这是特定设备和视频的实测；其他视频按兼容情况处理。[查看测试范围 →](docs/VALIDATION.md)
-
-视频保存在本机，皮肤功能不会上传。Apple 壁纸由用户在系统设置中下载，**不随本项目或安装包分发**。
 
 ## 🔄 更新、恢复与常见问题
 

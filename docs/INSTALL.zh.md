@@ -12,12 +12,12 @@ Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制�
 
 ### 1️⃣ 选对芯片版本
 
-打开 **苹果菜单 → 关于本机**，然后在 [Releases](https://github.com/d-dev0101/open-sea-for-codex/releases) 选择：
+打开 **苹果菜单 → 关于本机**，查看芯片名称，点击下表对应的 DMG 即可下载。
 
-| “关于本机”显示 | 下载文件 |
+| 电脑系统 | 直接下载 Open Sea |
 | --- | --- |
-| Apple M 系列芯片 | `mac-arm64` 的 `.dmg` 或 `.zip` |
-| Intel 处理器 | `mac-x64` 的 `.dmg` 或 `.zip` |
+| 🍎 Mac · Apple 芯片（M 系列） | [⬇ DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.zip) |
+| 🍎 Mac · Intel 芯片 | [⬇ DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.zip) |
 
 只下载该次 Release 实际提供的架构文件。我们在 Apple 芯片 Mac 上测试了控制端。新版官方客户端和 Intel Mac 仍待完整实机验证。
 
@@ -46,7 +46,7 @@ Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制�
 
 当前 Windows 路径面向官方 `OpenAI.Codex` Microsoft Store 客户端。请先安装并正常打开官方客户端。
 
-1. **下载**：在 [Releases](https://github.com/d-dev0101/open-sea-for-codex/releases) 选择实际提供的 `win-x64` `.exe`。
+1. **[点击下载 Open Sea · Windows x64 安装包（EXE）](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-win-x64.exe)**
 2. **安装**：运行安装向导，再从开始菜单打开 **Open Sea for Codex**。
 3. **应用**：点击 **启动带皮肤的 Codex**。新窗口如要求登录，完成登录后等待主界面。
 
@@ -81,12 +81,18 @@ Windows 包尚无发布者签名，可能出现 SmartScreen 提示；请先核�
 
 ## 使用 Mac 动态壁纸
 
+**已经下载过系统视频壁纸？** 直接点「Mac 动态壁纸」并选中列表里的视频，跳到第 4 步即可。
+
 1. **打开系统设置**：点击壁纸缩略图上方的 **Mac 动态壁纸**，再点 **去系统下载 ↗**。
 2. **下载喜欢的壁纸**：在 macOS 墙纸设置中选择并等待下载完成。
 3. **返回 Open Sea**：面板恢复焦点时会自动查找，也可点击 **刷新**。
 4. **点击应用**：选择列表中的壁纸。已有 Codex 连接时会应用背景；尚未连接时，再点击 **启动带皮肤的 Codex**。
 
 列表只显示本机找到且通过完整性检查的视频，结果取决于 macOS 版本和下载情况。Open Sea 的按钮打开系统墙纸设置，下载由 macOS 处理；它不会直接从 Apple CDN 下载视频。
+
+![在 Mac 动态壁纸列表选中本地视频，随后在 Codex 工作区看到动态极光背景](media/mac-wallpaper.webp)
+
+<sub>流程示意使用自制极光视频和模拟工作区。Apple 壁纸保存在你的 Mac 上，不随项目分发。</sub>
 
 ### 第一次为什么需要“准备动态壁纸”？
 

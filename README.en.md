@@ -4,13 +4,15 @@
 
 # 🌊 Open Sea for Codex
 
-**A living ocean behind your workspace.**
+**A real-time ocean or your favorite Mac video wallpaper behind Codex.**
 
-Real-time ocean · Adjustable glass · Local wallpapers · Menu bar & system tray
+[简体中文](README.md) · **English** · [🌊 Live preview](https://d-dev0101.github.io/open-sea-for-codex/?lang=en) · [📖 Installation](docs/INSTALL.en.md) · [💬 Feedback](https://github.com/d-dev0101/open-sea-for-codex/issues)
 
-[简体中文](README.md) · **English**
+[🍎 Mac · Apple silicon · DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.dmg)　 [🍎 Mac · Intel · DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.dmg)　 [🪟 Windows x64 · EXE (experimental)](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-win-x64.exe)
 
-[📦 Get the beta](https://github.com/d-dev0101/open-sea-for-codex/releases) · [📖 Installation](docs/INSTALL.en.md) · [💬 Feedback](https://github.com/d-dev0101/open-sea-for-codex/issues)
+[![A moving ocean behind a sample Codex desktop workspace](docs/media/codex-ocean.webp)](https://d-dev0101.github.io/open-sea-for-codex/?lang=en)
+
+<sub>Live ocean renderer with a mock workspace. All conversations are fictional.</sub>
 
 <p>
   <a href="https://github.com/d-dev0101/open-sea-for-codex/releases"><img src="https://img.shields.io/badge/release-v0.2.0--beta.1-3b8b8c" alt="Beta release" /></a>
@@ -22,13 +24,19 @@ Noncommercial use is free · Commercial use requires a separate license. [Scope 
 
 </div>
 
-![Slide from daylight into sunset and compare the wallpaper with the Codex layout](docs/media/studio-light.webp)
-
-**Change the light. Check the text.** Switch between **Wallpaper** and **Codex** to see the same live scene on its own or behind a sample workspace. Adjust glass opacity until you can comfortably read the sidebar.
-
 Open Sea is a desktop companion for the official Codex app. Download it below. No terminal or npm account needed.
 
-[Full-size preview](docs/media/studio.png) · [How we recorded it](docs/media/README.md) · [Compatibility notes](docs/VALIDATION.md)
+## 🍎 Use a Mac video wallpaper in Codex
+
+Already downloaded a video wallpaper in macOS? Open **Mac dynamic wallpapers** in Open Sea and select it. If connected, Codex applies it as soon as it’s ready. Otherwise click **Launch Codex with skin**.
+
+Need a wallpaper? Click **Download in Settings ↗**, download one in macOS, then return to Open Sea. The list refreshes automatically.
+
+![Select a downloaded video in the Mac wallpaper library and see it play behind Codex](docs/media/mac-wallpaper.webp)
+
+<sub>Illustration with an original animation and sample workspace. Apple videos stay on your Mac.</sub>
+
+First use prepares a local playback copy. Reuse it from cache next time. [Wallpaper guide](docs/INSTALL.en.md#use-mac-dynamic-wallpapers)
 
 ## 🚀 Start in three steps
 
@@ -79,6 +87,12 @@ The ocean is rendered live. Aurora, Dunes and Coast are still images. **Reset** 
 <details>
 <summary>🌊 Original ocean animations and HD video</summary>
 
+![Slide from daylight into sunset and compare the wallpaper with the Codex layout](docs/media/studio-light.webp)
+
+**Change the light. Check the text.** Switch between **Wallpaper** and **Codex** to see the same live scene on its own or behind a sample workspace. Adjust glass opacity until you can comfortably read the sidebar.
+
+[Full-size preview](docs/media/studio.png) · [How we recorded it](docs/media/README.md) · [Compatibility notes](docs/VALIDATION.md)
+
 ![Ocean · 实时海面](docs/media/hero-dark.gif)
 
 ![Controls · 调节波浪与光线](docs/media/controls-demo.gif)
@@ -88,16 +102,6 @@ The ocean is rendered live. Aurora, Dunes and Coast are still images. **Reset** 
 </details>
 
 Images: PNG, JPEG and WebP, up to 10 MiB. Videos: MOV, MP4, M4V and WebM, up to 2 GiB, looping silently. Manually imported video playback depends on system codec support.
-
-### 🍎 Use a Mac system wallpaper
-
-**Mac dynamic wallpapers → Download in Settings ↗ → download through macOS Wallpaper settings → return to Open Sea → choose the wallpaper.**
-
-First use creates a local, silent H.264 playback copy at up to 1080p / 30 fps and shows conversion progress. The original stays unchanged; subsequent selections can reuse the cache. The Mac app includes its converter, with no separate ffmpeg or Swift installation.
-
-On one Mac, preparing a roughly five-minute 4K/240fps wallpaper improved from **110.5 s to 36.0 s**. This is a measured result for that device and source, not a universal speed guarantee. [Test scope →](docs/VALIDATION.md)
-
-Media stays local and is not uploaded by the skin. Apple wallpapers are downloaded by users through System Settings and **are not distributed with this project or its installers**.
 
 ## 🔄 Updating and restoring
 

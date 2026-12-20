@@ -12,12 +12,12 @@ This guide targets beta `v0.2.0-beta.1`. Available packages, signatures and vali
 
 ### 1️⃣ Choose your architecture
 
-Open **Apple menu → About This Mac**, then choose the matching file from [Releases](https://github.com/d-dev0101/open-sea-for-codex/releases):
+Open **Apple menu → About This Mac** to find your chip.
 
-| Your Mac | Download |
+| Computer | Download Open Sea |
 | --- | --- |
-| Apple silicon / M-series chip | `mac-arm64` `.dmg` or `.zip` |
-| Intel processor | `mac-x64` `.dmg` or `.zip` |
+| 🍎 Mac · Apple silicon (M series) | [⬇ DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-arm64.zip) |
+| 🍎 Mac · Intel | [⬇ DMG](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.dmg) · [ZIP](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-mac-x64.zip) |
 
 Choose only architecture files attached to that release. The companion was tested on Apple silicon. Full native checks on the new official client and Intel Macs are pending.
 
@@ -46,7 +46,7 @@ You can adjust waves, daylight and opacity in the preview first. Once connected,
 
 The Windows integration targets the official `OpenAI.Codex` Microsoft Store installation. Install and open that official client first.
 
-1. **Download:** choose an attached `win-x64` `.exe` from [Releases](https://github.com/d-dev0101/open-sea-for-codex/releases).
+1. **[Download Open Sea for Windows x64 (EXE)](https://github.com/d-dev0101/open-sea-for-codex/releases/download/v0.2.0-beta.1/Open-Sea-0.2.0-beta.1-win-x64.exe)**
 2. **Install:** run the installer, then open **Open Sea for Codex** from the Start menu.
 3. **Apply:** click **Launch Codex with skin**. Sign in in the new window if prompted, then wait for the main interface.
 
@@ -81,12 +81,18 @@ Brief video buffering keeps the current picture visible. Hiding or minimizing th
 
 ## Use Mac dynamic wallpapers
 
+**Already downloaded one?** Open **Mac dynamic wallpapers**, choose a listed video and skip the download steps below.
+
 1. **Open System Settings:** click **Mac dynamic wallpapers** above the wallpaper thumbnails, then **Download in Settings ↗**.
 2. **Download a wallpaper:** choose one in macOS Wallpaper settings and wait for the download to finish.
 3. **Return to Open Sea:** the panel scans again when it regains focus; you can also click **Refresh**.
 4. **Apply it:** click a listed wallpaper. An existing Codex connection receives it; otherwise click **Launch Codex with skin** when ready.
 
 The list contains local videos that pass completeness checks. Results depend on macOS version and completed downloads. The shortcut opens system Wallpaper settings; macOS handles downloading. Open Sea does not download video directly from Apple's CDN.
+
+![Select a downloaded video in the Mac wallpaper library and see it play behind Codex](media/mac-wallpaper.webp)
+
+<sub>Illustration with an original animation and sample workspace. Apple videos stay on your Mac.</sub>
 
 ### Why does first use prepare the wallpaper?
 
