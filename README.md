@@ -28,6 +28,10 @@ Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载�
 
 ## 🍎 把 Mac 动态壁纸用作 Codex 背景
 
+> **Beta 2 测试版 · Mac 和 Windows**　点「导入 Mac 壁纸」可多选本地 MOV 或 MP4。Windows 也能使用从 Mac 导出的 MP4。[查看跨平台导入教程](docs/MAC-BETA-2.md)
+
+**以下是 Beta 1 的用法。**
+
 **已经下载过？** 在 Open Sea 点「Mac 动态壁纸」，选中列表里的视频。已连接的 Codex 会在准备好后自动换上背景。还没连接就点「启动带皮肤的 Codex」。
 
 **还没下载？** 点「去系统下载 ↗」，在 macOS「墙纸」里下载喜欢的视频，回到 Open Sea 后列表会自动刷新。

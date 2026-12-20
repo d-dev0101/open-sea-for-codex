@@ -476,7 +476,7 @@ export class VideoLibrary {
       out=await fs.open(destination,'wx',0o600);
       created=true;
       await pipeline(file.createReadStream(),out.createWriteStream(),{signal});
-      if (out && (await fs.stat(destination)).size!==stat.size) throw safeError('Incomplete export.');
+      if ((await fs.stat(destination)).size!==stat.size) throw safeError('Incomplete export.');
       complete=true;
     } catch(error) {
       abortIfNeeded(signal);

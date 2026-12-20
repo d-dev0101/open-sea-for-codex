@@ -22,7 +22,7 @@ function trayStatus(state) {
   return words[state.quitting ? 'quitting' : state.busy ? 'busy' : state.status.phase] || words.idle;
 }
 
-function buildTrayMenu(state, actions) {
+function buildTrayMenu(state, actions, covers = new Map()) {
   const { settings, busy = false, quitting = false } = state;
   const words = labels[settings.locale === 'en' ? 'en' : 'zh'];
   const available = !busy && !quitting;
@@ -43,6 +43,7 @@ function buildTrayMenu(state, actions) {
     { id: 'import-video', label: words.importVideo, enabled: available, click: () => actions.importVideo() },
     ...(systemWallpapers.length ? [{ id: 'system-wallpapers', label: words.systemWallpapers, enabled: available, submenu: systemWallpapers.map(wallpaper => ({
       id: `system-wallpaper-${wallpaper.id}`, label: wallpaper.name, type:'checkbox',
+      ...(covers.get(wallpaper.id) ? {icon:covers.get(wallpaper.id)} : {}),
       checked:settings.theme==='video' && state.media.selectedWallpaperId===wallpaper.id,
       enabled: available, click: () => actions.importSystemVideo(wallpaper.id),
     })) }] : []),
@@ -56,7 +57,7 @@ function buildTrayMenu(state, actions) {
   ];
 }
 
-function createTrayController({ Tray, Menu, nativeImage, platform = process.platform, getState, actions }) {
+function createTrayController({ Tray, Menu, nativeImage, platform = process.platform, getState, actions, thumbnail }) {
   let icon;
   if (platform === 'darwin') {
     icon = nativeImage.createFromPath(path.join(__dirname, 'tray-iconTemplate.png'));
@@ -64,17 +65,38 @@ function createTrayController({ Tray, Menu, nativeImage, platform = process.plat
     icon.setTemplateImage(true);
   } else icon = path.join(__dirname, 'tray-icon.ico');
   const tray = new Tray(icon);
-  let previous;
+  const covers=new Map();
+  let previous,loading=false;
+  async function addCovers(rows) {
+    if(platform!=='darwin' || !thumbnail || loading)return;
+    const missing=rows.filter(row=>!row.download && row.thumbnail && !covers.has(row.id));
+    if(!missing.length)return;
+    loading=true;
+    for(const {id} of missing){
+      if(tray.isDestroyed())return;
+      covers.set(id,null);
+      try {
+        const data=await thumbnail(id);
+        if(!data)continue;
+        const icon=nativeImage.createFromBuffer(data);
+        if(!icon.isEmpty())covers.set(id,icon.resize({width:32,height:18}));
+      } catch { /* The text action is always available. */ }
+    }
+    loading=false;
+    previous=null;
+    refresh();
+  }
   function refresh() {
     if (tray.isDestroyed()) return;
     const state = getState();
     const fingerprint = JSON.stringify([state.settings.locale, state.settings.theme, state.settings.paused,
       !!state.settings.imageData, state.settings.videoId, state.settings.videoName, state.media?.selectedWallpaperId,
-      state.media?.systemWallpapers?.map(({ id, name, download }) => [id, name, download]), state.status.phase, !!state.busy, !!state.quitting]);
+      state.media?.systemWallpapers?.map(({ id, name, download, thumbnail }) => [id, name, download, thumbnail]), state.status.phase, !!state.busy, !!state.quitting]);
     if (fingerprint === previous) return;
     previous = fingerprint;
     tray.setToolTip(`Open Sea · ${trayStatus(state)}`);
-    tray.setContextMenu(Menu.buildFromTemplate(buildTrayMenu(state, actions)));
+    tray.setContextMenu(Menu.buildFromTemplate(buildTrayMenu(state, actions,covers)));
+    if(!state.quitting)void addCovers(state.media?.systemWallpapers || []);
   }
   // macOS opens an assigned context menu itself. Windows needs an explicit
   // left-click handler; right-click continues using the native context menu.

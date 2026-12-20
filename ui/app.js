@@ -47,16 +47,16 @@
   };
   Object.assign(words.zh, {
     backPreview:"‹ 返回预览",importMac:"＋ 导入 Mac 壁纸",exportMp4:"导出 MP4",exporting:"正在导出 MP4…",importHint:"可多选 MOV 或 MP4。Windows 推荐使用 Mac 导出的 MP4。",exportHint:"将当前系统壁纸保存为可在 Windows 上导入的 MP4",
-    resetValues:"重置" , rawView:"壁纸", controlsTitle:"效果调节", themesTitle:"壁纸", originalArtwork:"选择即可预览",
+    resetValues:"重置", rawView:"壁纸", controlsTitle:"效果调节", themesTitle:"壁纸", originalArtwork:"选择即可预览",
     statusDetail:"设置保存在这台电脑上", importImage:"导入图片", importVideo:"导入视频",
     videoBuffering:"视频缓冲中 · 保留当前画面",
     previewNote:"Codex 布局示意，透明度实时预览；不读取真实对话。", staticPreviewNote:"静态壁纸 · Codex 布局示意，透明度实时预览。", videoPreviewNote:"本地视频循环播放 · Codex 布局示意，透明度实时预览。",
     layoutPreview:"CODEX 布局预览", mockNew:"新建任务", mockSearch:"搜索", mockAutomations:"自动化", mockSkills:"技能", mockProjects:"项目", mockTask:"我的新任务", mockExample:"预览工作区", mockSettings:"设置", mockWelcome:"下一步，想做什么？", mockWorkspace:"open-sea ⌄", mockPrompt:"描述一个任务，从这里开始。", mockModel:"默认模型", mockFootnote:"本地预览 · 示例内容",
-    systemVideos:"Mac 动态壁纸", wallpaperHelp:"下载的视频可能较大，可随时取消。", openWallpaperSettings:"去系统下载 ↗", refreshWallpapers:"刷新", refreshingWallpapers:"正在查找本机壁纸…", openingWallpaperSettings:"正在打开系统墙纸设置…", wallpaperCount:"已找到 {count} 款本机视频 · 点击即可应用", noSystemVideos:"暂未找到完整下载的视频。请先到系统墙纸设置下载，完成后返回刷新。", wallpaperUnsupported:"Windows 可通过「导入动态视频」选择自己的 MP4、MOV 或 WebM。", videoPrivacy:"Apple 壁纸保存在本机，不随项目上传或分发。"
+    systemVideos:"Mac 动态壁纸", wallpaperHelp:"下载的视频可能较大，可随时取消。", openWallpaperSettings:"去系统下载 ↗", refreshWallpapers:"刷新", refreshingWallpapers:"正在查找本机壁纸…", openingWallpaperSettings:"正在打开系统墙纸设置…", wallpaperCount:"已找到 {count} 款本机视频 · 点击即可应用", noSystemVideos:"暂未找到完整下载的视频。请先到系统墙纸设置下载，完成后返回刷新。", wallpaperUnsupported:"Windows 可选择「导入 Mac 壁纸」，支持 MOV 和 MP4。", videoPrivacy:"Apple 壁纸保存在本机，不随项目上传或分发。"
   });
   Object.assign(words.en, {
     backPreview:"‹ Preview",importMac:"+ Mac wallpapers",exportMp4:"Export MP4",exporting:"Exporting MP4…",importHint:"Select one or more MOV or MP4 files. Use a Mac-exported MP4 for Windows.",exportHint:"Save this system wallpaper for use on Windows",
-    resetValues:"Reset" , rawView:"Wallpaper", controlsTitle:"Adjustments", themesTitle:"Wallpapers", originalArtwork:"Select to preview",
+    resetValues:"Reset", rawView:"Wallpaper", controlsTitle:"Adjustments", themesTitle:"Wallpapers", originalArtwork:"Select to preview",
     statusDetail:"Settings are saved on this device", importImage:"Add image", importVideo:"Add video", pauseDynamic:"Pause motion", resumeDynamic:"Resume motion",
     videoBuffering:"Buffering · keeping the current frame",
     previewNote:"Illustrative Codex layout with live opacity. No real conversations are read.", staticPreviewNote:"Still wallpaper · Illustrative Codex layout with live opacity.", videoPreviewNote:"Looping local video · Illustrative Codex layout with live opacity.",
@@ -135,16 +135,21 @@
         video.muted=true;
         try {
           await new Promise(resolve=>{
-            const timeout=setTimeout(resolve,8000);
-            video.onloadeddata=video.onerror=()=>{clearTimeout(timeout);resolve();};
+            const done=()=>{clearTimeout(timeout);resolve();};
+            const timeout=setTimeout(done,8000);
+            video.onerror=done;
+            // loadeddata can precede the first available texture in Electron.
+            if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(done);
+            video.onplaying=()=>setTimeout(done,150);
             video.src=canvas.dataset.clip;
+            video.play().catch(done);
           });
-          if(!video.videoWidth || !canvas.isConnected)continue;
+          if(!video.videoWidth || video.readyState<2 || !canvas.isConnected)continue;
           canvas.width=320;
           canvas.height=Math.max(1,Math.min(480,Math.round(320*video.videoHeight/video.videoWidth)));
           canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
           observer.unobserve(canvas);
-        } finally {video.onloadeddata=video.onerror=null;video.removeAttribute("src");video.load();}
+        } finally {video.pause();video.onplaying=video.onerror=null;video.removeAttribute("src");video.load();}
       }
     } finally {drawing=false;}
   }

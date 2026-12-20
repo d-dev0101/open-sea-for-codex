@@ -28,6 +28,10 @@ Open Sea is a desktop companion for the official Codex app. Download it below. N
 
 ## 🍎 Use a Mac video wallpaper in Codex
 
+> **Beta 2 preview · Mac and Windows**　Use **+ Mac wallpapers** to import local MOV or MP4 files in batches. Windows can also import a system wallpaper exported on Mac. [Transfer instructions](docs/MAC-BETA-2.md#english)
+
+**For Beta 1**
+
 Already downloaded a video wallpaper in macOS? Open **Mac dynamic wallpapers** in Open Sea and select it. If connected, Codex applies it as soon as it’s ready. Otherwise click **Launch Codex with skin**.
 
 Need a wallpaper? Click **Download in Settings ↗**, download one in macOS, then return to Open Sea. The list refreshes automatically.

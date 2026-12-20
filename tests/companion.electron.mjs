@@ -146,7 +146,7 @@ dialog.showErrorBox = (title, message) => {
   global.__companionTest.startupError = {title, message};
   console.error('[companion fixture startup]', title, message);
 };
-const files = {good:${JSON.stringify(videoPath)}, broken:${JSON.stringify(brokenPath)}};
+const files = {wallpapers:${JSON.stringify(path.join(root,'website','landscape.mp4'))},good:${JSON.stringify(videoPath)}, broken:${JSON.stringify(brokenPath)}};
 dialog.showOpenDialog = async () => {
   global.__companionTest.selections++;
   const choice = global.__companionTest.choice;
@@ -168,7 +168,7 @@ Menu.buildFromTemplate = template => {
   return menu;
 };
 global.__companionMenuAction = id => {
-  if (!['settings','paused','theme-ocean','theme-aurora','theme-dunes','theme-coast','theme-video'].includes(id)) throw new Error('Unsafe fixture menu action.');
+  if (!['settings','wallpaper-gallery','paused','theme-ocean','theme-aurora','theme-dunes','theme-coast','theme-video'].includes(id)) throw new Error('Unsafe fixture menu action.');
   const item = global.__companionTest.menu.getMenuItemById(id);
   if (!item || !item.enabled) throw new Error('Fixture menu action is unavailable: ' + id);
   item.click();
@@ -502,6 +502,21 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
     assert.deepEqual(errors, []);
     assert.deepEqual(violations, []);
     checks.push('cancel preserves the selected video; no Codex launch/restore, page errors or CSP violations');
+    if (['darwin','win32'].includes(process.platform)) {
+      await application.evaluate(() => { global.__companionTest.choice = 'wallpapers'; });
+      await page.locator('#import-wallpapers').click();
+      await page.waitForFunction(() => document.querySelector('[data-system-video^="clip-"][aria-pressed=true] canvas')?.width === 320);
+      await page.waitForFunction(() => !document.querySelector('#import-wallpapers').disabled);
+      await application.evaluate(() => global.__companionMenuAction('wallpaper-gallery'));
+      await page.waitForSelector('body.gallery');
+      await page.locator('#local-query').fill('landscape');
+      assert.equal(await page.locator('.quick-wallpaper:visible').count(),1);
+      await page.locator('#exit-gallery').click();
+      await page.waitForFunction(() => document.querySelector('#ocean-preview video')?.currentTime > 0.05);
+      assert.deepEqual(errors, []);
+      assert.deepEqual(violations, []);
+      checks.push('portable MP4 gets a cover, opens from the tray gallery, filters and plays on return');
+    }
     report.videoBytes = bytes.length;
     report.browserVersion = await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getUserAgent());
     report.mediaEvents = await page.evaluate(() => window.__companionMediaEvents);

@@ -338,7 +338,7 @@ else app.whenReady().then(async () => {
     } finally {choosing=null;}
   }
   const runTrayAction=fn=>{void enqueueAction(fn,{revealFailure:true}).catch(()=>{});};
-  tray=createTrayController({Tray,Menu,nativeImage,
+  tray=createTrayController({Tray,Menu,nativeImage,thumbnail:id=>videos.thumbnail(id),
     getState:()=>({...state(),busy:activeOperations>0,quitting}),
     actions:{
       openSettings:openSettingsFromMenu,
