@@ -3,14 +3,14 @@ const path = require('node:path');
 const labels = {
   zh: {
     settings: '打开设置…', background: '选择背景', ocean: '海洋', aurora: '极光', dunes: '沙丘', coast: '海岸', custom: '已有自定义背景', video: '本地动态视频',
-    importVideo: '导入动态视频…', systemWallpapers: '本机系统动态墙纸',
+    importVideo: '导入动态视频…', gallery:'本机壁纸全览', systemWallpapers: '本机动态壁纸',
     paused: '暂停动态背景', launch: '启动带皮肤的 Codex', restore: '恢复原界面', quit: '退出 Open Sea',
     idle: '控制器已就绪', ready: '皮肤已应用', waiting: '等待 Codex 主界面', initializing: '正在加载动态背景',
     fallback: '正在使用静态海洋', error: '操作未完成，请打开设置查看', restored: '已恢复原界面', busy: '正在处理…', quitting: '正在退出…',
   },
   en: {
     settings: 'Open settings…', background: 'Choose background', ocean: 'Ocean', aurora: 'Aurora', dunes: 'Dunes', coast: 'Coast', custom: 'Saved custom background', video: 'Local video',
-    importVideo: 'Import animated video…', systemWallpapers: 'System animated wallpapers on this Mac',
+    importVideo: 'Import animated video…', gallery:'All local wallpapers', systemWallpapers: 'Local animated wallpapers',
     paused: 'Pause animated background', launch: 'Launch Codex with skin', restore: 'Restore original', quit: 'Quit Open Sea',
     idle: 'Controller ready', ready: 'Skin applied', waiting: 'Waiting for the Codex main interface', initializing: 'Loading animated background',
     fallback: 'Static ocean background', error: 'Action failed; open settings for details', restored: 'Original interface restored', busy: 'Working…', quitting: 'Quitting…',
@@ -31,13 +31,20 @@ function buildTrayMenu(state, actions) {
     { id: 'settings', label: words.settings, enabled: !quitting, click: () => actions.openSettings() },
     { id: 'status', label: trayStatus(state), enabled: false },
     { type: 'separator' },
-    { id: 'background', label: words.background, enabled: available, submenu: ['ocean', 'aurora', 'dunes', 'coast', 'custom', 'video'].map(theme => ({
+    { id: 'background', label: words.background, enabled: available, submenu: [
+      ...(['darwin','win32'].includes(state.media?.platform) || systemWallpapers.length ? [
+        { id:'wallpaper-gallery', label:`${words.gallery} · ${systemWallpapers.length}…`, enabled:available, click:()=>actions.showGallery() },
+        { type:'separator' },
+      ]:[]),
+      ...['ocean', 'aurora', 'dunes', 'coast', 'custom', 'video'].map(theme => ({
       id: `theme-${theme}`, label: words[theme] + (theme === 'video' && settings.videoName ? ` · ${settings.videoName}` : ''), type: 'radio', checked: settings.theme === theme,
       enabled: available && (theme !== 'custom' || !!settings.imageData) && (theme !== 'video' || !!settings.videoId), click: () => actions.selectTheme(theme),
-    })) },
+    }))] },
     { id: 'import-video', label: words.importVideo, enabled: available, click: () => actions.importVideo() },
     ...(systemWallpapers.length ? [{ id: 'system-wallpapers', label: words.systemWallpapers, enabled: available, submenu: systemWallpapers.map(wallpaper => ({
-      id: `system-wallpaper-${wallpaper.id}`, label: wallpaper.name, enabled: available, click: () => actions.importSystemVideo(wallpaper.id),
+      id: `system-wallpaper-${wallpaper.id}`, label: wallpaper.name, type:'checkbox',
+      checked:settings.theme==='video' && state.media.selectedWallpaperId===wallpaper.id,
+      enabled: available, click: () => actions.importSystemVideo(wallpaper.id),
     })) }] : []),
     { id: 'paused', label: words.paused, type: 'checkbox', checked: settings.paused,
       enabled: available && (settings.theme === 'ocean' || (settings.theme === 'video' && !!settings.videoId)), click: () => actions.togglePause() },
@@ -62,7 +69,7 @@ function createTrayController({ Tray, Menu, nativeImage, platform = process.plat
     if (tray.isDestroyed()) return;
     const state = getState();
     const fingerprint = JSON.stringify([state.settings.locale, state.settings.theme, state.settings.paused,
-      !!state.settings.imageData, state.settings.videoId, state.settings.videoName,
+      !!state.settings.imageData, state.settings.videoId, state.settings.videoName, state.media?.selectedWallpaperId,
       state.media?.systemWallpapers?.map(({ id, name, download }) => [id, name, download]), state.status.phase, !!state.busy, !!state.quitting]);
     if (fingerprint === previous) return;
     previous = fingerprint;

@@ -446,3 +446,64 @@ test('Mac download handles interruption, cancellation, wrong size, and local arr
   assert.ok(selection.videoId);
   assert.equal(requests,0);
 });
+
+test('portable wallpaper library survives restart, omits unrelated videos, and reuses cached clips', async t => {
+  const {root,source,library,directory}=await fixture(t);
+  await fs.writeFile(source,completeMP4(4096,'isom'));
+  const other=await library.importFile(source);
+  const first=await library.importWallpaper(source);
+  const mov=path.join(root,'冰岛湖.mov');
+  await fs.writeFile(mov,completeMP4());
+  let calls=0;
+  const convertMov=async()=>{calls++;return {filePath:source,cleanup:async()=>{}};};
+  const second=await library.importWallpaper(mov,{convertMov});
+  assert.deepEqual(await library.importWallpaper(mov,{convertMov}),second);
+  assert.equal(calls,1);
+  await fs.rm(mov);
+  const reopened=new VideoLibrary({directory,systemRoots:[]});
+  const rows=await reopened.wallpaperLibrary();
+  assert.deepEqual(rows.map(row=>row.name),['source','冰岛湖']);
+  assert.equal(rows[0].previewUrl,reopened.previewUrl(first.videoId));
+  assert.equal(reopened.wallpaperId(second.videoId),rows[1].id);
+  assert.deepEqual(await reopened.chooseWallpaper(rows[1].id),second);
+  await assert.rejects(reopened.chooseWallpaper('clip-'+other.videoId));
+  await assert.rejects(reopened.chooseWallpaper('clip-../bad'));
+  await fs.writeFile(mov,mp4());
+  await assert.rejects(reopened.importWallpaper(mov,{convertMov}));
+  assert.equal(calls,1);
+  await fs.rm(path.join(directory,first.videoId+'.video'));
+  assert.equal((await reopened.wallpaperLibrary()).length,1);
+  await assert.rejects(reopened.chooseWallpaper(rows[0].id));
+});
+
+test('system MOV to portable MP4 is local, never overwrites, and reimports without a Mac library',async t=>{
+  const {root,source,library}=await fixture(t);
+  const id='D7950C0A-27B9-4034-AB5B-EDB89D41341A';
+  const bytes=completeMP4(4096,'isom');
+  await fs.writeFile(path.join(root,id+'.mov'),completeMP4());
+  await fs.writeFile(source,bytes);
+  library.systemRoots=[root];
+  library.prepareSystemVideo=async()=>({filePath:source,cleanup:async()=>{}});
+  await library.wallpaperLibrary();
+  const selected=await library.chooseWallpaper(id);
+  assert.equal(library.wallpaperId(selected.videoId),id);
+  const destination=path.join(root,'portable.mp4');
+  await library.exportWallpaper(selected.videoId,destination);
+  assert.deepEqual(await fs.readFile(destination),bytes);
+  await assert.rejects(library.exportWallpaper(selected.videoId,destination),/exists|已存在/);
+  assert.deepEqual(await fs.readFile(destination),bytes);
+  const portable=new VideoLibrary({directory:path.join(root,'pc'),systemRoots:[]});
+  const saved=await portable.importWallpaper(destination);
+  assert.equal(portable.canExport(saved.videoId),false);
+  assert.equal((await portable.wallpaperLibrary()).length,1);
+});
+
+test('Windows media helper converts a local movie into an importable MP4', {skip:process.platform!=='win32',timeout:90000},async t=>{
+  const {root,library}=await fixture(t);
+  const {convertWindowsWallpaper}=await import('../src/windows-media.mjs');
+  const movie=path.join(root,'Mac 壁纸 sample.mov');
+  await fs.copyFile(new URL('../website/landscape.mp4',import.meta.url),movie);
+  const saved=await library.importWallpaper(movie,{convertMov:convertWindowsWallpaper});
+  assert.ok(saved.videoId);
+  assert.equal((await library.wallpaperLibrary()).length,1);
+});

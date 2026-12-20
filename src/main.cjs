@@ -18,6 +18,7 @@ else app.whenReady().then(async () => {
   const { SessionController } = await import('./controller.mjs');
   const { VideoLibrary } = await import('./videos.mjs');
   const { convertMacWallpaper } = await import('./mac-media.mjs');
+  const { convertWindowsWallpaper } = await import('./windows-media.mjs');
   nativeTheme.themeSource = 'dark';
   const dataDir = app.getPath('userData');
   const converterPath=path.join(__dirname,'../dist/native/open-sea-convert-video').replace(`${path.sep}app.asar${path.sep}`,`${path.sep}app.asar.unpacked${path.sep}`);
@@ -86,7 +87,10 @@ else app.whenReady().then(async () => {
   // Preserve object identity between polls so playing videos are not restarted.
   let rendererSettings=normalizeSettings({...settings,videoUrl:videos.rendererUrl(settings.videoId)});
   const uiURL=pathToFileURL(path.join(__dirname,'../ui/index.html')).href;
-  const state=()=>({settings,status,canCancel:!!choosing,media:{platform:process.platform,systemWallpapersSupported:process.platform==='darwin',videoUrl:settings.theme==='video'?videos.previewUrl(settings.videoId):null,systemWallpapers}});
+  const state=()=>({settings,status,canCancel:!!choosing,media:{
+    selectedWallpaperId:settings.theme==='video'?videos.wallpaperId(settings.videoId):null,
+    canExport:settings.theme==='video'&&videos.canExport(settings.videoId),
+    platform:process.platform,systemWallpapersSupported:process.platform==='darwin',videoUrl:settings.theme==='video'?videos.previewUrl(settings.videoId):null,systemWallpapers}});
   const message=(zh,en)=>settings.locale==='en'?en:zh;
   status.message=missingVideo
     ?message('上次导入的视频已不可用，已选择海洋。可重新导入视频。','The previously imported video is unavailable. Ocean is selected; you can import the video again.')
@@ -252,6 +256,61 @@ else app.whenReady().then(async () => {
     const imported=await videos.importFile(result.filePaths[0],{signal:mediaAbort.signal});
     return applySettings({theme:'video',paused:false,...imported});
   }
+  async function importWallpapers() {
+    const result=await dialog.showOpenDialog(win,{
+      title:message('导入 Mac 动态壁纸（可多选）','Import Mac wallpapers (multiple files)'),
+      properties:['openFile','multiSelections'],filters:[{name:'Mac · MOV / MP4',extensions:['mov','mp4','m4v']}],
+    });
+    if(result.canceled || !result.filePaths.length)return {canceled:true};
+    const previous=status;
+    hover?.abort();
+    choosing=new AbortController();
+    const signal=AbortSignal.any([mediaAbort.signal,choosing.signal]);
+    const convertMov=process.platform==='win32'?convertWindowsWallpaper:videos.prepareSystemVideo;
+    let first,failed=0;
+    try {
+      // Serial conversion limits memory use on 4K sources. A bad file does
+      // not discard earlier successes or stop the remaining imports.
+      const files=[...new Set(result.filePaths)];
+      for(const [index,file] of files.entries()){
+        status={phase:'working',message:message('正在导入壁纸 ','Importing wallpaper ')+(index+1)+' / '+files.length};
+        publishState();
+        try {
+          const imported=await videos.importWallpaper(file,{signal,convertMov});
+          first ??= imported;
+        } catch {
+          if(signal.aborted)break;
+          failed++;
+        }
+      }
+    } finally {
+      choosing=null;
+      status=previous;
+      if(!quitting){
+        await wallpaperRefresh;
+        systemWallpapers=await videos.wallpaperLibrary(settings.locale);
+      }
+    }
+    if(signal.aborted)return {canceled:true};
+    if(first)await applySettings({theme:'video',paused:false,...first});
+    if(failed){
+      const reason=message(`${failed} 个文件导入失败。请检查视频是否完整和磁盘空间。若 Windows 不支持 MOV 编码，请在 Mac 上选中系统壁纸，导出 MP4 后再导入。`,
+        `${failed} file(s) failed. Check the video and free space. If Windows cannot decode the MOV, export an MP4 from the system wallpaper on your Mac.`);
+      if(!first)throw new Error(reason);
+      await dialog.showMessageBox(win,{type:'warning',message:reason});
+    }
+    return state();
+  }
+  async function exportWallpaper(){
+    const {videoId,videoName,theme}=settings;
+    if(theme!=='video'||!videos.canExport(videoId))return {canceled:true};
+    const stem=(videoName || 'Wallpaper').replace(/[\\/:*?"<>|]/g,'-').slice(0,72);
+    const result=await dialog.showSaveDialog(win,{title:message('导出 Windows 兼容视频','Export for Windows'),
+      defaultPath:path.join(app.getPath('downloads'),stem+'.mp4'),filters:[{name:'MP4',extensions:['mp4']}]});
+    if(result.canceled || !result.filePath)return {canceled:true};
+    await videos.exportWallpaper(videoId,result.filePath,mediaAbort.signal);
+    return state();
+  }
   async function importSystemVideo(id, allowDownload=false) {
     const previousStatus=status;
     status={phase:'working',message:message('正在准备本机动态壁纸…','Preparing the local wallpaper…')};publishState();
@@ -283,6 +342,10 @@ else app.whenReady().then(async () => {
     getState:()=>({...state(),busy:activeOperations>0,quitting}),
     actions:{
       openSettings:openSettingsFromMenu,
+      showGallery:()=>runTrayAction(async()=>{
+        await openSettings();
+        if(!quitting && win && !win.isDestroyed())win.webContents.send('open-sea:show-gallery');
+      }),
       selectTheme:theme=>runTrayAction(()=>applySettings({theme})),
       togglePause:()=>runTrayAction(()=>applySettings({paused:!settings.paused})),
       importVideo:()=>runTrayAction(importVideo),
@@ -317,6 +380,8 @@ else app.whenReady().then(async () => {
   register('launch',launch);
   register('restore',restore);
   register('import-video',importVideo);
+  register('import-wallpapers',importWallpapers);
+  register('export-wallpaper',exportWallpaper);
   register('import-system-video',importSystemVideo);
   register('cancel-wallpaper',()=>choosing?.abort());
   register('refresh-wallpapers',refreshSystemWallpapers);

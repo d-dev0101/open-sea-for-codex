@@ -39,6 +39,7 @@
     ],
     "asarUnpack": [
       "src/platform-windows.ps1",
+      "src/convert-wallpaper.ps1",
       "dist/native/**"
     ],
     "directories": {
