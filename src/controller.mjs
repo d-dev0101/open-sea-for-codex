@@ -22,10 +22,10 @@ function within(promise, deadline, message) {
 
 /** The caller serializes normal operations; shutdown immediately fences new work. */
 export class SessionController {
-  constructor({ payload, getSettings, profileDir, discoverCodex, launchCodex,
+  constructor({ payload, getSettings, profileDir, effectiveCodexHome, discoverCodex, launchCodex,
     verifyEndpoint, allocatePort, createConnection, loadInstance = async () => null,
     saveInstance = async () => {}, removeInstance = async () => {}, processExists = () => true }) {
-    Object.assign(this, { payload, getSettings, profileDir, discoverCodex, launchCodex,
+    Object.assign(this, { payload, getSettings, profileDir, effectiveCodexHome, discoverCodex, launchCodex,
       verifyEndpoint, allocatePort, createConnection, loadInstance, saveInstance, removeInstance, processExists });
     this.launch = null;
     this.connection = null;
@@ -59,7 +59,7 @@ export class SessionController {
     }
     const installation = await this.discoverCodex();
     const launch = { process:{pid:saved.pid,exitCode:null,signalCode:null}, pid:saved.pid,
-      port:saved.port, profileDir:this.profileDir, installation, recovered:true };
+      port:saved.port, profileDir:this.profileDir, effectiveCodexHome:this.effectiveCodexHome, installation, recovered:true };
     const verify = () => this.verifyEndpoint({ installation, port:saved.port, process:launch, timeoutMs:10000 });
     const identity = await verify();
     if (identity.browserId !== saved.browserId) throw new Error('The previous managed Codex instance identity changed.');
@@ -110,6 +110,7 @@ export class SessionController {
       const port = await this.allocatePort();
       this.assertOpen();
       this.launch = await this.launchCodex({ installation, profileDir:this.profileDir, port });
+      if (!this.launch) return {phase:'canceled'};
       this.assertOpen();
     }
     // Verification failures leave the owned launch available for a later retry.

@@ -26,7 +26,7 @@ function buildTrayMenu(state, actions) {
   const { settings, busy = false, quitting = false } = state;
   const words = labels[settings.locale === 'en' ? 'en' : 'zh'];
   const available = !busy && !quitting;
-  const systemWallpapers = state.media?.systemWallpapers || [];
+  const systemWallpapers = state.media?.systemWallpapers?.filter(item=>!item.download) || [];
   return [
     { id: 'settings', label: words.settings, enabled: !quitting, click: () => actions.openSettings() },
     { id: 'status', label: trayStatus(state), enabled: false },
@@ -42,7 +42,7 @@ function buildTrayMenu(state, actions) {
     { id: 'paused', label: words.paused, type: 'checkbox', checked: settings.paused,
       enabled: available && (settings.theme === 'ocean' || (settings.theme === 'video' && !!settings.videoId)), click: () => actions.togglePause() },
     { type: 'separator' },
-    { id: 'launch', label: words.launch, enabled: available, click: () => actions.launch() },
+    { id: 'launch', label: state.media?.platform==='darwin' ? (settings.locale==='en'?'Apply to Codex':'应用到原 Codex') : words.launch, enabled: available, click: () => actions.launch() },
     { id: 'restore', label: words.restore, enabled: available, click: () => actions.restore() },
     { type: 'separator' },
     { id: 'quit', label: words.quit, enabled: !quitting, click: () => actions.quit() },
@@ -63,7 +63,7 @@ function createTrayController({ Tray, Menu, nativeImage, platform = process.plat
     const state = getState();
     const fingerprint = JSON.stringify([state.settings.locale, state.settings.theme, state.settings.paused,
       !!state.settings.imageData, state.settings.videoId, state.settings.videoName,
-      state.media?.systemWallpapers?.map(({ id, name }) => [id, name]), state.status.phase, !!state.busy, !!state.quitting]);
+      state.media?.systemWallpapers?.map(({ id, name, download }) => [id, name, download]), state.status.phase, !!state.busy, !!state.quitting]);
     if (fingerprint === previous) return;
     previous = fingerprint;
     tray.setToolTip(`Open Sea · ${trayStatus(state)}`);

@@ -1,7 +1,8 @@
 import { build } from 'esbuild';
 import { copyFile, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 const out = 'dist-pages';
-const {version} = JSON.parse(await readFile('package.json','utf8'));
+// Update only after the matching GitHub Release installers are available.
+const {version} = JSON.parse(await readFile('website/release.json','utf8'));
 await rm(out,{recursive:true,force:true});
 await mkdir(out);
 const files = ['website/codex-ocean.jpg','website/mac-wallpaper.jpg',

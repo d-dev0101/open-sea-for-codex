@@ -42,6 +42,8 @@ First use prepares a local playback copy. Reuse it from cache next time. [Wallpa
 
 **First:** install and open the [official Codex desktop app](https://openai.com/codex/).
 
+> **Mac preview** · Downloads and instructions below are for Beta 1. If your panel says **Apply to Codex**, see [Beta 2 and Mac live wallpapers](docs/MAC-BETA-2.md#english).
+
 ### 1️⃣ Choose your download
 
 Choose a package for your computer. [Release notes and checksums →](https://github.com/d-dev0101/open-sea-for-codex/releases/tag/v0.2.0-beta.1)
@@ -117,7 +119,7 @@ Closing the panel leaves the old controller running. Keep the application data f
 <details>
 <summary><strong>Why might Codex ask me to sign in again?</strong></summary>
 
-Open Sea starts a managed official Codex instance with a separate browser profile. First sign-in may be required. Normal launches inherit `CODEX_HOME`, or use Codex's default when unset; **a separate browser profile does not isolate conversation storage**.
+Beta 1 starts a managed official Codex instance with a separate browser profile. First sign-in may be required. Normal launches inherit `CODEX_HOME`, or use Codex's default when unset; **a separate browser profile does not isolate conversation storage**.
 
 “Controller ready” means the panel is available. A working preview does not establish a Codex connection. Check the actual main window and panel status. [Status guide](docs/INSTALL.en.md#read-the-status)
 

@@ -2,6 +2,8 @@
 
 [← README](../README.en.md) · [简体中文](INSTALL.zh.md) · [Downloads](https://github.com/d-dev0101/open-sea-for-codex/releases)
 
+> **Mac preview** · Downloads and instructions below are for Beta 1. If your panel says **Apply to Codex**, see [Beta 2 and Mac live wallpapers](MAC-BETA-2.md#english).
+
 Open Sea is a separate local companion for the **official Codex desktop app**. Install and open official Codex first. Packaged Open Sea installations need **no npm login, Node.js or terminal commands**. The panel defaults to Chinese; click **EN** to switch to English.
 
 This guide targets beta `v0.2.0-beta.1`. Available packages, signatures and validation scope are defined by the [actual release files and notes](https://github.com/d-dev0101/open-sea-for-codex/releases). GitHub's `Source code.zip` and `Source code.tar.gz` downloads are not installers.

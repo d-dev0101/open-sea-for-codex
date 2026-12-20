@@ -377,3 +377,72 @@ test('system conversion rejects a replaced source path and preserves cancellatio
   library.prepareSystemVideo=async()=>{throw new DOMException('Canceled','AbortError');};
   await assert.rejects(library.importSystemVideo(id),{name:'AbortError'});
 });
+
+test('Mac picker keeps URLs private, never downloads a local selection, caches verified remote movies',async t=>{
+  const {root,directory}=await fixture(t);
+  const movies=path.join(root,'videos');
+  await fs.mkdir(movies);
+  const local='4C108785-A7BA-422E-9C79-B0129F1D5550', remote='D7950C0A-27B9-4034-AB5B-EDB89D41341A';
+  const movie='https://sylvan.apple.com/itunes-assets/Aerials116/v4/example.mov';
+  const manifest=url=>fs.writeFile(path.join(root,'entries.json'),JSON.stringify({
+    assets:[local,remote].map(id=>({id,'url-4K-SDR-240FPS':url}))
+  }));
+  await fs.writeFile(path.join(movies,local+'.mov'),completeMP4());
+  const library=await new VideoLibrary({directory,systemRoots:[movies]}).init();
+  for(const url of ['http://sylvan.apple.com/itunes-assets/file.mov','https://sylvan.apple.com.invalid/itunes-assets/test.mov','https://sylvan.apple.com/itunes-assets/../bad.mov']){
+    await manifest(url);
+    assert.equal((await library.wallpaperLibrary()).length,1);
+  }
+  await manifest(movie);
+  const items=await library.wallpaperLibrary();
+  assert.equal(items.length,2);
+  assert.ok(!JSON.stringify(items).includes('apple.com'));
+  assert.ok(items[1].download);
+  let requests=0;
+  const fetchMovie=async(url,options)=>{
+    requests++;
+    assert.equal(url,movie);assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');
+    return new Response(completeMP4());
+  };
+  await library.chooseWallpaper(local,{fetchMovie,allowDownload:true});
+  await assert.rejects(library.chooseWallpaper(remote,{fetchMovie}));
+  assert.equal(requests,0);
+  await assert.rejects(library.chooseWallpaper(remote,{allowDownload:true,fetchMovie:async()=>new Response(mp4())}));
+  assert.ok(!(await fs.readdir(directory)).some(file=>file.startsWith('.download-')));
+  const chosen=await library.chooseWallpaper(remote,{allowDownload:true,fetchMovie});
+  assert.equal((await library.chooseWallpaper(remote,{fetchMovie})).videoId,chosen.videoId);
+  assert.equal(requests,1);
+  assert.equal((await library.wallpaperLibrary()).filter(row=>row.download).length,0);
+});
+
+test('Mac download handles interruption, cancellation, wrong size, and local arrival during selection', async t => {
+  const {root,directory}=await fixture(t);
+  const movies=path.join(root,'videos');
+  const id='4C108785-A7BA-422E-9C79-B0129F1D5550';
+  await fs.mkdir(movies);
+  await fs.writeFile(path.join(root,'entries.json'),JSON.stringify({
+    assets:[{id,'url-4K-SDR-240FPS':'https://sylvan.apple.com/itunes-assets/test.mov'}]
+  }));
+  const library=await new VideoLibrary({directory,systemRoots:[movies]}).init();
+  assert.equal((await library.wallpaperLibrary())[0].download,true);
+  for(const fetchMovie of [
+    async()=>{throw new Error('offline')},
+    async()=>new Response(completeMP4(),{status:302}),
+    async()=>new Response(completeMP4(),{headers:{'Content-Length':'9999'}}),
+    async()=>new Response(completeMP4(),{headers:{'Content-Length':String(MAX_VIDEO_BYTES+1)}}),
+  ]){
+    await assert.rejects(library.chooseWallpaper(id,{allowDownload:true,fetchMovie}),/下载未完成/);
+  }
+  const abort=new AbortController();
+  await assert.rejects(library.chooseWallpaper(id,{
+    allowDownload:true,signal:abort.signal,fetchMovie:async()=>new Response(completeMP4()),
+    progress:()=>abort.abort(),
+  }),{name:'AbortError'});
+  assert.ok(!(await fs.readdir(directory)).some(file=>file.startsWith('.download-')));
+  assert.equal((await library.wallpaperLibrary())[0].download,true);
+  await fs.writeFile(path.join(movies,id+'.mov'),completeMP4());
+  let requests=0;
+  const selection=await library.chooseWallpaper(id,{allowDownload:true,fetchMovie:async()=>{requests++;throw new Error('unexpected download')}});
+  assert.ok(selection.videoId);
+  assert.equal(requests,0);
+});

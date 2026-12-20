@@ -42,6 +42,8 @@ Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载�
 
 **先准备好：** 安装并正常打开[官方 Codex 桌面客户端](https://openai.com/codex/)。
 
+> **Mac 测试版** · 下方安装包和步骤适用于 Beta 1。若面板显示「应用到原 Codex」，请看 [Beta 2 原客户端换肤与 Mac 动态壁纸](docs/MAC-BETA-2.md)。
+
 ### 1️⃣ 下载适合你电脑的版本
 
 按电脑类型选择安装包。[发行说明与校验值 →](https://github.com/d-dev0101/open-sea-for-codex/releases/tag/v0.2.0-beta.1)
@@ -117,7 +119,7 @@ Open Sea 是搭配官方 Codex 桌面客户端使用的独立应用。**下载�
 <details>
 <summary><strong>为什么可能需要再登录一次？</strong></summary>
 
-Open Sea 使用独立的浏览器配置启动受管理的官方 Codex 窗口，因此可能需要首次登录。普通启动沿用现有 `CODEX_HOME`，未设置时使用 Codex 的默认目录；**独立浏览器配置不等于聊天数据隔离**。
+Beta 1 使用独立的浏览器配置启动受管理的官方 Codex 窗口，因此可能需要首次登录。普通启动沿用现有 `CODEX_HOME`，未设置时使用 Codex 的默认目录；**独立浏览器配置不等于聊天数据隔离**。
 
 “控制器已就绪”表示面板可用，预览正常不代表已经连接 Codex。请以实际主界面和面板状态为准。[状态说明](docs/INSTALL.zh.md#看懂状态)
 

@@ -15,6 +15,19 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const evidence = path.join(root, '.local-evidence/companion-e2e');
 
+// Keep test windows out of the user's way. Exercise the production menu via
+// its in-process actions, without a second active menu on the user's desktop.
+const protectFixture = `
+if (process.platform === 'darwin') {
+  app.on('browser-window-created', (_, win) => {
+    win.setOpacity(0);
+    win.setIgnoreMouseEvents(true);
+    win.setFocusable(false);
+  });
+}
+require('electron').Tray.prototype.setContextMenu = () => {};
+`;
+
 test('preview ignores obsolete play rejections after pause or visibility races, but reports current playback failures', async () => {
   // Control promise settlement to reproduce the pause/play microtask race.
   // This evaluates the production preview; only the media element is a test double.
@@ -111,6 +124,7 @@ test('actual companion imports and previews local video, syncs tray edits, and h
 const { app, dialog, ipcMain, Menu, protocol, shell } = require('electron');
 app.setPath('userData', ${JSON.stringify(userData)});
 app.setPath('sessionData', ${JSON.stringify(userData)});
+${protectFixture}
 global.__companionTest = { patches:[], forbiddenActions:[], selections:0, choice:'good', mediaResponses:[], externalURLs:[], previewVisibility:[], windowEvents:[] };
 app.on('browser-window-created', (_event, window) => {
   for (const event of ['show','hide','minimize','restore']) window.on(event, () => global.__companionTest.windowEvents.push({event,visible:window.isVisible(),minimized:window.isMinimized()}));
@@ -230,7 +244,14 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
     });
 
     if (process.platform === 'darwin') {
+      const catalogue=await page.evaluate(async()=> (await window.openSea.getState()).media.systemWallpapers);
+      const localIds=catalogue.filter(row=>!row.download).map(row=>row.id);
+      const remoteIds=catalogue.filter(row=>row.download).map(row=>row.id);
+      const ids=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(node=>node.dataset.systemVideo));
+      assert.deepEqual(await ids('#theme-options [data-system-video]'),localIds);
+      assert.equal(await page.locator('#library').isVisible(),false);
       await page.locator('#library-button').click();
+      assert.deepEqual(await ids('#library [data-system-video]'),remoteIds);
       assert.equal(await page.locator('#library').isVisible(), true);
       await page.locator('#open-wallpaper-settings').click();
       await page.waitForFunction(() => !document.querySelector('#refresh-wallpapers').disabled);
@@ -369,6 +390,13 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
     await page.screenshot({ path:path.join(evidence, 'video.png'), fullPage:true });
     await page.screenshot({ path:path.join(root, '.local-evidence/preview-polish.png'), fullPage:true });
 
+    // A full-page capture may pause playback during a temporary visibility
+    // change. Exercise buffering only once the visible frame is playing again.
+    await page.waitForFunction(() => {
+      const video = document.querySelector('#ocean-preview video');
+      return video && !video.paused && !document.hidden &&
+        document.querySelector('#motion-label').textContent === '视频播放中 · 静音';
+    }, null, { timeout:5000 });
     // Repeated buffering at a loop boundary must not flash the loading veil.
     const buffering = await page.locator('#ocean-preview video').evaluate(video => {
       window.__stablePreviewVideo = video;
@@ -378,12 +406,12 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
       const states = [];
       for (let index = 0; index < 3; index++) {
         video.dispatchEvent(new Event('waiting'));
-        states.push({state:document.querySelector('#scene').dataset.previewState,hidden:document.querySelector('#preview-feedback').hidden,label:document.querySelector('#motion-label').textContent});
+        states.push({hiddenPage:document.hidden,state:document.querySelector('#scene').dataset.previewState,hidden:document.querySelector('#preview-feedback').hidden,label:document.querySelector('#motion-label').textContent});
         video.dispatchEvent(new Event('playing'));
       }
       return states;
     });
-    assert.ok(buffering.every(state => state.state === 'initializing' && state.hidden && state.label === '视频缓冲中 · 保留当前画面'), 'buffering remains truthful while retaining the visible frame');
+    assert.ok(buffering.every(state => state.state === 'initializing' && state.hidden && state.label === '视频缓冲中 · 保留当前画面'), 'buffering remains truthful while retaining the visible frame '+JSON.stringify(buffering));
     // A full UI render, state pushes and the ordinary two-second poll all use
     // the same video element/source; cosmetic edits must not restart playback.
     await page.locator('#opacity').evaluate(input => {
@@ -510,8 +538,8 @@ require(${JSON.stringify(path.join(root, 'src/main.cjs'))});
 });
 
 for (const [locale, warning, ready] of [
-  ['zh', '上次导入的视频已不可用，已选择海洋。可重新导入视频。', '控制器已就绪。点击启动，在 Codex 中应用皮肤。'],
-  ['en', 'The previously imported video is unavailable. Ocean is selected; you can import the video again.', 'Controller ready. Launch Codex to apply your skin.']
+  ['zh', '上次导入的视频已不可用，已选择海洋。可重新导入视频。', '当前仅预览。请点击应用，连接后可随时切换背景。'],
+  ['en', 'The previously imported video is unavailable. Ocean is selected; you can import the video again.', 'Preview only. Apply to Codex once to switch backgrounds live.']
 ]) {
   test(`actual companion preserves the missing-video explanation until a successful apply (${locale})`, { timeout:45000 }, async () => {
     const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'open-sea-missing-video-test-'));
@@ -526,6 +554,7 @@ for (const [locale, warning, ready] of [
 const { app, ipcMain } = require('electron');
 app.setPath('userData', ${JSON.stringify(userData)});
 app.setPath('sessionData', ${JSON.stringify(userData)});
+${protectFixture}
 global.__forbiddenActions = [];
 const handle = ipcMain.handle.bind(ipcMain);
 ipcMain.handle = (channel, callback) => handle(channel, async (event, ...args) => {

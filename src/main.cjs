@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, nativeImage, Tray, Menu, protocol, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, nativeImage, Tray, Menu, protocol, shell, nativeTheme, net:electronNet } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const net = require('node:net');
@@ -28,9 +28,37 @@ else app.whenReady().then(async () => {
     }}) : undefined});
   await videos.init();
   const mediaAbort = new AbortController();
-  let systemWallpapers = await videos.systemWallpapers();
+  let systemWallpapers = [];
+  let choosing = null, hover = null;
+  const clipCache=new Map();
+  async function previewWallpaper(id) {
+    hover?.abort();
+    if(!id || !systemWallpapers.some(row=>row.id===id && !row.download) || choosing || quitting)return null;
+    if(clipCache.has(id))return clipCache.get(id);
+    hover=new AbortController();
+    const signal=AbortSignal.any([hover.signal,mediaAbort.signal]);
+    let clip;
+    try {
+      const input=await videos.previewSource(id);
+      if(!input)return null;
+      clip=await convertMacWallpaper(input,{executable:converterPath,signal,preview:true,timeoutMs:12000});
+      if(signal.aborted || (await fs.stat(clip.filePath)).size>4*1024*1024)return null;
+      const data=await fs.readFile(clip.filePath);
+      if(clipCache.size>=4)clipCache.delete(clipCache.keys().next().value);
+      clipCache.set(id,data);
+      return data;
+    } catch { return null; }
+    finally { await clip?.cleanup().catch(()=>{}); }
+  }
   protocol.handle('open-sea-media',async request=>{
     try {
+      const url = new URL(request.url);
+      if (url.hostname==='wallpaper') {
+        const id=url.pathname.slice(1);
+        const data=request.method==='GET' && systemWallpapers.some(item=>item.id===id && item.thumbnail)
+          && await videos.thumbnail(id);
+        return data ? new Response(data,{headers:{'Content-Type':'image/png'}}) : new Response(null,{status:404});
+      }
       const range=request.headers.get('range');
       const response=await videos.respond({url:request.url,method:request.method,
         headers:range===null?{}:{Range:range},signal:request.signal});
@@ -39,7 +67,9 @@ else app.whenReady().then(async () => {
     } catch { return new Response(null,{status:500}); }
   });
   const settingsPath = path.join(dataDir, 'skin-settings.json');
-  const instancePath = path.join(dataDir, 'managed-instance.json');
+  const macOriginal = process.platform === 'darwin';
+  const { prepareOriginalClient } = await import('./mac-client.mjs');
+  const instancePath = path.join(dataDir, macOriginal ? 'original-client.json' : 'managed-instance.json');
   let settings = {...DEFAULTS}, status = {phase:'idle',message:''};
   let quitting = false, quitReady = false, activeOperations = 0;
   let win = null, tray = null;
@@ -56,7 +86,7 @@ else app.whenReady().then(async () => {
   // Preserve object identity between polls so playing videos are not restarted.
   let rendererSettings=normalizeSettings({...settings,videoUrl:videos.rendererUrl(settings.videoId)});
   const uiURL=pathToFileURL(path.join(__dirname,'../ui/index.html')).href;
-  const state=()=>({settings,status,media:{platform:process.platform,systemWallpapersSupported:process.platform==='darwin',videoUrl:settings.theme==='video'?videos.previewUrl(settings.videoId):null,systemWallpapers}});
+  const state=()=>({settings,status,canCancel:!!choosing,media:{platform:process.platform,systemWallpapersSupported:process.platform==='darwin',videoUrl:settings.theme==='video'?videos.previewUrl(settings.videoId):null,systemWallpapers}});
   const message=(zh,en)=>settings.locale==='en'?en:zh;
   status.message=missingVideo
     ?message('上次导入的视频已不可用，已选择海洋。可重新导入视频。','The previously imported video is unavailable. Ocean is selected; you can import the video again.')
@@ -72,7 +102,7 @@ else app.whenReady().then(async () => {
   }
   let wallpaperRefresh = null;
   async function refreshSystemWallpapers() {
-    if(!wallpaperRefresh) wallpaperRefresh = videos.systemWallpapers(settings.locale).then(items=>{
+    if(!wallpaperRefresh) wallpaperRefresh = videos.wallpaperLibrary(settings.locale).then(items=>{
       systemWallpapers=items;
       if(!quitting)publishState();
     }).finally(()=>{wallpaperRefresh=null;});
@@ -88,13 +118,17 @@ else app.whenReady().then(async () => {
   }
   async function openSettings() {
     if(quitting)return;
-    systemWallpapers=await videos.systemWallpapers(settings.locale);
+    systemWallpapers=await videos.wallpaperLibrary(settings.locale);
     if(quitting)return;
     if(!win||win.isDestroyed()) {
       const created=new BrowserWindow({width:1120,height:820,minWidth:760,minHeight:640,title:'Open Sea for Codex',backgroundColor:process.platform==='darwin'?'#00000000':'#171c20',...(process.platform==='darwin'?{trafficLightPosition:{x:18,y:26},vibrancy:'under-window',visualEffectState:'active',titleBarStyle:'hiddenInset'}:{}),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
       win=created;
-      for(const event of ['hide','minimize'])created.on(event,()=>publishPreviewVisibility(false));
-      for(const event of ['show','restore'])created.on(event,()=>setImmediate(()=>publishPreviewVisibility()));
+      created.on('minimize',()=>publishPreviewVisibility(false));
+      // macOS can emit hide during occlusion changes while the window is
+      // still visible. Re-read its settled state so playback cannot get stuck.
+      for(const event of ['hide','show','restore'])created.on(event,()=>setImmediate(()=>{
+        if(win===created)publishPreviewVisibility();
+      }));
       created.on('close',()=>{if(!quitting)publishPreviewVisibility(false);});
       created.webContents.on('did-finish-load',()=>publishPreviewVisibility());
       created.webContents.setWindowOpenHandler(()=>({action:'deny'}));
@@ -113,9 +147,22 @@ else app.whenReady().then(async () => {
   function openSettingsFromMenu() {
     void openSettings().catch(error=>{showFailure(error);publishState();});
   }
+  async function confirmConnection(running) {
+    const answer = await dialog.showMessageBox({
+      type:'question', defaultId:0, cancelId:0,
+      buttons:[message('取消','Cancel'),running ? message('重启并应用','Restart and apply') : message('打开并应用','Open and apply')],
+      message:running ? message('重启当前 Codex 来启用皮肤？','Restart your current Codex app?') : message('应用到已安装的 Codex？','Apply to your installed Codex app?'),
+      detail:(running ? message('请先保存工作并等任务结束。若取消退出，不会另开窗口。\n','Save your work and finish tasks first. Canceling quit stops the launch.\n') : '') +
+        message('使用原账号和工作区。连接后可随时换壁纸，无需重启。连接使用本机调试端口，其他本机进程也可能访问客户端。正常退出 Codex 后端口关闭。','Uses your existing profile. Change wallpapers live after connecting. Local debugging lets other local processes access the app until Codex quits.')
+    });
+    return answer.response === 1;
+  }
   const controller = new SessionController({
-    payload, getSettings:()=>rendererSettings, profileDir:path.join(dataDir,'codex-profile'),
-    discoverCodex, launchCodex, verifyEndpoint,
+    payload, getSettings:()=>rendererSettings, profileDir:macOriginal ? path.join(app.getPath('appData'),'Codex') : path.join(dataDir,'codex-profile'),
+    effectiveCodexHome:macOriginal ? path.join(app.getPath('home'),'.codex') : undefined,
+    discoverCodex, verifyEndpoint,
+    launchCodex:options=>launchCodex({...options,signal:mediaAbort.signal,
+      prepareOriginal:macOriginal ? executable=>prepareOriginalClient(executable,confirmConnection,{signal:mediaAbort.signal}) : undefined}),
     loadInstance:async()=>{
       try { if((await fs.stat(instancePath)).size<=4096)return JSON.parse(await fs.readFile(instancePath,'utf8')); }
       catch { /* A missing or invalid recovery record never authorizes attachment. */ }
@@ -145,7 +192,7 @@ else app.whenReady().then(async () => {
         ?message('已连接 Codex，正在加载本地动态视频。','Connected to Codex. Loading your local video.')
         :message('已连接 Codex，正在初始化海洋图形；静态海洋背景已显示。','Connected to Codex. Ocean graphics are initializing; the static ocean background is visible.'))
       : report.phase === 'error' ? message('Codex 已连接，但皮肤渲染失败。请重新应用设置，或切换预设、导入图片。','Codex is connected, but skin rendering failed. Apply the settings again, choose a preset, or import an image.')
-      : message('已连接。请在新打开的 Codex 完成首次登录，等待主界面。','Connected. Complete first sign-in in the new Codex window and wait for the main interface.');
+      : message('已连接，等待 Codex 工作区就绪。','Waiting for the Codex workspace.');
     status={...report,version:report.version ?? controller.launch?.installation.version,message:copy};
     publishState();
   }
@@ -166,9 +213,13 @@ else app.whenReady().then(async () => {
     await save(next);
     const localeChanged=settings.locale!==next.locale;
     settings=next;
-    if(localeChanged)systemWallpapers=await videos.systemWallpapers(settings.locale);
+    if(localeChanged)systemWallpapers=await videos.wallpaperLibrary(settings.locale);
     rendererSettings=normalizeSettings({...next,videoUrl:videos.rendererUrl(next.videoId)});
     if(status.reason==='missing-video')status={phase:'idle',message:message('准备好了。点击启动，在 Codex 中应用皮肤。','Ready. Launch Codex to apply your skin.')};
+    if(controller.enabled && !controller.launchAlive()){
+      controller.enabled=false;
+      status={phase:'idle',message:''};
+    }
     if(controller.enabled)showReport(await controller.sync());
     return state();
   }
@@ -186,7 +237,12 @@ else app.whenReady().then(async () => {
       });
     } finally {activeOperations--;publishState();}
   }
-  const launch=async()=>{showReport(await controller.start());return state();};
+  const launch=async()=>{
+    const report=await controller.start();
+    if(report.phase==='canceled')return {canceled:true};
+    showReport(report);
+    return state();
+  };
   const restore=async()=>{showReport(await controller.restore());return state();};
   async function importVideo() {
     await openSettings();
@@ -196,12 +252,31 @@ else app.whenReady().then(async () => {
     const imported=await videos.importFile(result.filePaths[0],{signal:mediaAbort.signal});
     return applySettings({theme:'video',paused:false,...imported});
   }
-  async function importSystemVideo(id) {
+  async function importSystemVideo(id, allowDownload=false) {
     const previousStatus=status;
     status={phase:'working',message:message('正在准备本机动态壁纸…','Preparing the local wallpaper…')};publishState();
-    const imported=await videos.importSystemVideo(id,{signal:mediaAbort.signal,locale:settings.locale});
-    status=previousStatus;
-    return applySettings({theme:'video',paused:false,...imported});
+    hover?.abort();
+    choosing=new AbortController();
+    const signal=AbortSignal.any([mediaAbort.signal,choosing.signal]);
+    publishState();
+    try {
+      const imported=await videos.chooseWallpaper(id,{
+        signal,locale:settings.locale,allowDownload:allowDownload===true,
+        fetchMovie:(url,options)=>electronNet.fetch(url,options),
+        progress:amount=>{
+          status={phase:'working',message:message('正在从 Apple 下载壁纸 ','Downloading wallpaper from Apple ')+amount};
+          if(!quitting)publishState();
+        },
+      });
+      if(allowDownload)systemWallpapers=await videos.wallpaperLibrary(settings.locale);
+      status=previousStatus;
+      choosing=null;
+      return await applySettings({theme:'video',paused:false,...imported});
+    } catch(error){
+      if(!signal.aborted)throw error;
+      status=previousStatus;
+      return {canceled:true};
+    } finally {choosing=null;}
   }
   const runTrayAction=fn=>{void enqueueAction(fn,{revealFailure:true}).catch(()=>{});};
   tray=createTrayController({Tray,Menu,nativeImage,
@@ -219,6 +294,10 @@ else app.whenReady().then(async () => {
   });
   async function sync() {
     if(!controller.enabled||quitting)return;
+    if(!controller.launchAlive()){
+      controller.enabled=false;
+      status={phase:'idle',message:''};publishState();return;
+    }
     try { showReport(await controller.sync()); }
     catch(error) { if(!quitting) showFailure(error); }
   }
@@ -229,15 +308,17 @@ else app.whenReady().then(async () => {
   },5000);
   function register(name,fn){ipcMain.handle('open-sea:'+name,async(event,...args)=>{
     if(!win||win.isDestroyed()||event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||event.senderFrame.url!==uiURL)throw new Error('Untrusted UI request.');
-    if(name==='state')return fn(...args);
+    if(name==='state'||name==='cancel-wallpaper'||name==='preview-wallpaper')return fn(...args);
     return enqueueAction(()=>fn(...args));
   });}
   register('state',()=>state());
+  register('preview-wallpaper',previewWallpaper);
   register('apply',applySettings);
   register('launch',launch);
   register('restore',restore);
   register('import-video',importVideo);
   register('import-system-video',importSystemVideo);
+  register('cancel-wallpaper',()=>choosing?.abort());
   register('refresh-wallpapers',refreshSystemWallpapers);
   register('open-wallpaper-settings',openWallpaperSettings);
   register('import',async()=>{

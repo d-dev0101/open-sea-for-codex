@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 
 // Only our bundled helper is executed, with separate arguments and a private
 // temporary output. No shell, downloads, ffmpeg installation or system changes.
-export async function convertMacWallpaper(input, { executable, signal, onProgress = () => {}, timeoutMs = 600000 } = {}) {
+export async function convertMacWallpaper(input, { executable, signal, preview=false, onProgress = () => {}, timeoutMs = 600000 } = {}) {
   if (signal?.aborted) throw new DOMException('Video conversion canceled.', 'AbortError');
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'open-sea-convert-'));
   await fs.chmod(directory, 0o700);
@@ -13,7 +13,7 @@ export async function convertMacWallpaper(input, { executable, signal, onProgres
   const cleanup = () => fs.rm(directory, { recursive:true, force:true });
   try {
     await new Promise((resolve, reject) => {
-      const child = spawn(executable, ['--input', input, '--output', output], {stdio:['ignore','pipe','pipe']});
+      const child = spawn(executable, [...(preview ? ['--preview'] : []), '--input', input, '--output', output], {stdio:['ignore','pipe','pipe']});
       let partial = '', stopping = false, killTimer, cause;
       const stop = error => {
         if (stopping) return;

@@ -11,6 +11,7 @@ private struct ConversionError: Error {
 }
 
 private final class VideoConverter {
+    private let preview = CommandLine.arguments.dropFirst().first == "--preview"
     private let files = FileManager.default
     private var workDirectory: URL?
     private var exporter: AVAssetExportSession?
@@ -50,7 +51,7 @@ private final class VideoConverter {
     }
 
     private func paths() throws -> (URL, URL) {
-        let args = Array(CommandLine.arguments.dropFirst())
+        let args = Array(CommandLine.arguments.dropFirst(preview ? 2 : 1))
         guard args.count == 4, args[0] == "--input", args[2] == "--output",
               args[1].hasPrefix("/"), args[3].hasPrefix("/"),
               !args[1].contains("\0"), !args[3].contains("\0") else {
@@ -147,6 +148,10 @@ private final class VideoConverter {
 
     private func startConversion(track: AVAssetTrack, output: URL) throws {
         let directory = try makeWorkDirectory(output: output)
+        if preview {
+            try startExport(track: track, output: output)
+            return
+        }
         // Apple's aerials can contain 240 fps HEVC. Decode only the temporal layers
         // needed for 30 fps when the entire track explicitly proves that safe.
         // Ordinary media and unrecognized encodings keep the established exporter.
@@ -291,7 +296,7 @@ private final class VideoConverter {
         guard bounds.width.isFinite, bounds.height.isFinite, bounds.width >= 2, bounds.height >= 2 else {
             throw ConversionError(code: 65, message: "video dimensions are invalid")
         }
-        let scale = min(1, 1920 / bounds.width, 1080 / bounds.height)
+        let scale = min(1, (preview ? 480 : 1920) / bounds.width, (preview ? 270 : 1080) / bounds.height)
         let width = max(2, floor(bounds.width * scale / 2) * 2)
         let height = max(2, floor(bounds.height * scale / 2) * 2)
         // A video-only composition avoids retaining audio or unrelated source tracks.
@@ -299,7 +304,10 @@ private final class VideoConverter {
         guard let videoTrack = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else {
             throw ConversionError(code: 65, message: "video composition could not be created")
         }
-        try videoTrack.insertTimeRange(range, of: track, at: .zero)
+        let clip = preview && range.duration.seconds > 3
+            ? CMTimeRange(start: range.start, duration: CMTime(seconds: 3, preferredTimescale: 600))
+            : range
+        try videoTrack.insertTimeRange(clip, of: track, at: .zero)
         let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: videoTrack)
         let transform = track.preferredTransform
             .concatenating(CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY))
@@ -310,7 +318,7 @@ private final class VideoConverter {
         instruction.layerInstructions = [layer]
         let video = AVMutableVideoComposition()
         video.renderSize = CGSize(width: width, height: height)
-        video.frameDuration = CMTime(value: 1, timescale: 30)
+        video.frameDuration = CMTime(value: 1, timescale: preview ? 15 : 30)
         video.sourceTrackIDForFrameTiming = kCMPersistentTrackID_Invalid
         video.instructions = [instruction]
 

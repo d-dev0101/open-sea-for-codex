@@ -2,6 +2,8 @@
 
 [← 返回首页](../README.md) · [English](INSTALL.en.md) · [下载页面](https://github.com/d-dev0101/open-sea-for-codex/releases)
 
+> **Mac 测试版** · 下方安装包和步骤适用于 Beta 1。若面板显示「应用到原 Codex」，请看 [Beta 2 原客户端换肤与 Mac 动态壁纸](MAC-BETA-2.md)。
+
 Open Sea 是搭配 **官方 Codex 桌面客户端** 使用的独立本地控制端。请先确认官方 Codex 能正常打开，再安装 Open Sea。使用安装包 **无需 npm 登录、Node.js 或终端命令**。
 
 本文对应 `v0.2.0-beta.1` Beta。平台文件、签名信息和测试范围，以 [Release 实际附件与说明](https://github.com/d-dev0101/open-sea-for-codex/releases)为准；`Source code.zip` / `Source code.tar.gz` 是源码，不是安装包。
