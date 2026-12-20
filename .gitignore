@@ -7,3 +7,5 @@ TASK_PROGRESS.md
 *.log
 .playwright-cli/
 output/playwright/
+
+dist-pages/

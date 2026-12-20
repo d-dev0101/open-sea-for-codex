@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Sea for Codex · 实时海洋皮肤与 Mac 动态壁纸</title>
+<meta name="description" content="在 Codex 桌面端预览实时海洋，调节波浪与玻璃透明度，导入已下载的 Mac 动态壁纸。下载 macOS 和 Windows 版 Open Sea。">
+<meta name="theme-color" content="#07101e">
+<meta property="og:image" content="https://d-dev0101.github.io/open-sea-for-codex/codex-ocean.jpg">
+<link rel="icon" href="icon.svg">
+<link rel="preload" as="image" href="ocean-preview.jpg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol viewBox="0 0 40 30" id="mark"><path d="M2 11c6-9 12 9 18 0s12 9 18 0M2 21c6-9 12 9 18 0s12 9 18 0" stroke-width="2.6"/></symbol>
+<symbol viewBox="0 0 24 24" id="arrow"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol viewBox="0 0 24 24" id="dusk"><path d="M2 16h20M6 16a6 6 0 1 1 12 0M12 3v3M3 7l2 2m16-2-2 2M6 20h12"/></symbol>
+<symbol viewBox="0 0 24 24" id="mountain"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 17 6-6 5 5 3-3 4 4"/><circle cx="15" cy="9" r="1"/></symbol>
+<symbol viewBox="0 0 24 24" id="panel"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
+<symbol viewBox="0 0 24 24" id="folder"><path d="M2 7q0-2 2-2h5l2 2h9q2 0 2 2v8q0 2-2 2H4q-2 0-2-2zM2 10h20"/></symbol>
+<symbol viewBox="0 0 24 24" id="new"><path d="M12 4H6q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-6m-10 2 1-4 8-8 3 3-8 8z"/></symbol>
+<symbol viewBox="0 0 24 24" id="adjust"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+<symbol viewBox="0 0 24 24" id="pause"><path d="M8 6v12m8-12v12" stroke-width="3"/></symbol>
+<symbol viewBox="0 0 24 24" id="play"><path fill="currentColor" d="M7 5v14l11-7z"/></symbol>
+</defs></svg>
+<div class="sky" aria-hidden="true"></div>
+<header>
+<a class="brand" href="#home"><svg><use href="#mark"/></svg>open sea<span>.</span></a>
+<nav><a href="#preview" data-en="Preview">效果预览</a><a href="#wallpapers" data-en="Mac wallpapers">Mac 动态壁纸</a><a href="#download" data-en="Install">安装指南</a></nav>
+<div class="tools"><button id="lang" aria-label="English">EN</button><a href="@repo" class="glass github">GitHub <span>↗</span></a></div>
+</header>
+<main id="home">
+<section class="hero">
+<h1>Open Sea <em>for Codex</em></h1>
+<p data-en="A live ocean, glass and moving wallpapers for your Codex desktop.">把实时海洋和动态壁纸，带进你的 Codex 工作区。</p>
+<a href="#download" class="primary glass"><svg><use href="#arrow"/></svg><span data-en="Download Open Sea">下载 Open Sea</span></a>
+<div id="preview">
+<div class="window" id="workspace" role="img" aria-label="Codex 模拟工作区，示例会话 / Illustrative Codex workspace">
+<div id="sea"></div>
+<video id="movie" muted loop playsinline preload="none" aria-hidden="true"></video>
+<div class="tint"></div>
+<div class="titlebar"><i></i><i></i><i></i><svg><use href="#panel"/></svg><span>‹　›</span><b>⊞</b></div>
+<div class="app">
+<aside><strong>Codex <small>⌄</small></strong>
+<div><svg><use href="#new"/></svg><span data-en="New chat">新聊天</span></div>
+<div><svg><use href="#adjust"/></svg><span data-en="Automations">自动化</span></div>
+<div><svg><use href="#panel"/></svg><span data-en="Plugins">插件</span></div>
+<small data-en="Projects">项目</small>
+<div><svg><use href="#folder"/></svg>open-sea</div>
+<div class="selected" data-en="Design a tide chart">设计潮汐图</div>
+<div class="indent" data-en="Build the gallery">搭建风景画廊</div>
+<div class="indent" data-en="Tune the waves">微调海浪参数</div>
+<div><svg><use href="#folder"/></svg>studio</div>
+<div class="user"><span>O</span> Open Sea</div>
+</aside>
+<div class="chat">
+<div class="welcome"><svg viewBox="0 0 44 44"><path d="M13 33a11 11 0 0 1-3-21 14 14 0 0 1 25 4 9 9 0 0 1-2 17zM15 18l5 5-5 5m9 0h6" stroke-width="2.4"/></svg><div data-en="What should we build today?">今天想做点什么？</div></div>
+<div class="compose"><div class="context"><svg><use href="#folder"/></svg> open-sea　 <span data-en="Local">此计算机</span></div>
+<div class="input"><span data-en="Ask Codex anything">随时输入</span><div><b>＋</b><span data-en="Default permissions">默认权限</span> ⌄ <span class="model">GPT　⌄</span><b class="send">↑</b></div></div></div>
+</div>
+</div>
+</div>
+<div class="dock glass" role="group" aria-label="预览控制 / Preview controls">
+<button id="motion" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+<div class="modes">
+<button data-mode="day" aria-pressed="false"><svg><use href="#sun"/></svg><span data-en="Day">晴昼</span></button>
+<button data-mode="sunset" aria-pressed="true"><svg><use href="#dusk"/></svg><span data-en="Sunset">落日</span></button>
+<button data-mode="mac" aria-pressed="false"><svg><use href="#mountain"/></svg><span data-en="Wallpaper">动态壁纸</span></button>
+</div>
+<button id="tune" aria-expanded="false" aria-controls="controls" aria-label="调节 / Adjust"><svg><use href="#adjust"/></svg></button>
+<div id="controls" hidden class="glass">
+<label><span data-en="Waves">波浪起伏</span><output for="wave">56</output><input id="wave" type="range" value="56"></label>
+<label><span data-en="Glass opacity">玻璃不透明度</span><output for="alpha">40%</output><input id="alpha" type="range" min="15" max="90" value="40"></label>
+</div></div>
+</div>
+<p id="caption" aria-live="polite" data-en="Sample Codex workspace · Preview only">Codex 布局示意 · 模拟会话</p>
+</section>
+<section id="wallpapers" class="feature">
+<div><span class="eyebrow">macOS</span>
+<h2 data-en="From your Mac to Codex.">Mac 动态壁纸，<br>也能放进 Codex。</h2>
+<ol><li data-en="In Open Sea, open Mac dynamic wallpapers.">打开 Open Sea，点「Mac 动态壁纸」。</li>
+<li data-en="Choose a downloaded wallpaper or get one in System Settings, then return.">选择本机已下载的壁纸。没有喜欢的？点「去系统下载」，下载后返回。</li>
+<li data-en="Select it to apply. If disconnected, launch Codex with the skin.">选中即可应用。还没连接时，点「启动带皮肤的 Codex」。</li></ol>
+<p data-en="First use prepares a local video. Later selections reuse the cache. Apple wallpapers stay on your device.">首次使用会在本机转换，之后可复用缓存。Apple 壁纸留在你的 Mac 上。</p></div>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="mac-wallpaper.jpg"><img src="mac-wallpaper.webp" width="960" height="600" loading="lazy" alt="在壁纸库中选择本机视频并应用到模拟 Codex 工作区"></picture><figcaption data-en="Illustrative workflow with an original landscape video.">流程示意 · 画面使用自制风景视频</figcaption></figure>
+</section>
+<section class="feature reverse">
+<div><span class="eyebrow">Open Sea</span><h2 data-en="Find your light.">光线、波浪，<br>都由你来调。</h2><p data-en="Switch from Wallpaper to Codex to check readability. Raise glass opacity for text, or lower it to see more of the ocean.">在「壁纸」和「Codex」之间切换，看同一片海。想看清字，就调高玻璃不透明度。想多看一点海，就调低些。</p>
+<a href="#preview" class="inline" data-en="Try the controls ↑">回到上方试一试 ↑</a></div>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="studio.png"><img src="studio-light.webp" loading="lazy" width="896" height="656" alt="Open Sea 控制面板演示"></picture></figure>
+</section>
+<section id="download">
+<span class="eyebrow">Open Sea · v@version</span>
+<h2 data-en="Choose your computer.">选择你的电脑</h2>
+<p data-en="Install the official Codex desktop app first. No terminal or npm account needed.">请先安装官方 Codex 桌面端。使用 Open Sea 无需终端或 npm 账号。</p>
+<div class="downloads">
+<article><h3>Mac <span>Apple silicon</span></h3><p data-en="M-series chip · arm64">M 系列芯片 · arm64</p><a class="glass" href="@downloadmac-arm64.dmg"><svg><use href="#arrow"/></svg><span data-en="Download DMG">下载 DMG</span></a><a href="@downloadmac-arm64.zip">ZIP ↗</a></article>
+<article><h3>Mac <span>Intel</span></h3><p data-en="Intel processor · x64">Intel 处理器 · x64</p><a class="glass" href="@downloadmac-x64.dmg"><svg><use href="#arrow"/></svg><span data-en="Download DMG">下载 DMG</span></a><a href="@downloadmac-x64.zip">ZIP ↗</a></article>
+<article><h3>Windows <span>x64</span></h3><p data-en="Experimental · unsigned">实验版 · 未签名</p><a class="glass" href="@downloadwin-x64.exe"><svg><use href="#arrow"/></svg><span data-en="Download EXE">下载 EXE</span></a></article>
+</div>
+<p data-en="Check Apple menu → About This Mac. Mac builds are ad-hoc signed and not notarized. Windows GUI testing is pending.">在苹果菜单 → 关于本机中查看芯片。Mac 版为临时签名，未经 Apple 公证。Windows 版尚待原生界面验证。</p>
+<a id="guide" class="inline" href="@repo/blob/main/docs/INSTALL.zh.md" data-en="Installation guide ↗">安装与更新教程 ↗</a>　 <a class="inline" href="@repo/releases/tag/v@version" data-en="Release notes & checksums ↗">版本说明与校验值 ↗</a>
+</section>
+</main>
+<footer><p data-en="Independent project. Not affiliated with OpenAI or Apple. Commercial use requires written permission.">独立社区项目，与 OpenAI、Apple 无隶属关系。商业使用需书面授权。</p>
+<a href="@repo/blob/main/docs/COMMERCIAL-LICENSE.md" data-en="License">授权说明</a><a href="@repo/blob/main/THIRD_PARTY_NOTICES.md" data-en="Credits">致谢</a><a href="@repo/issues" data-en="Feedback ↗">问题反馈 ↗</a></footer>
+</body></html>

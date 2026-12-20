@@ -4,6 +4,8 @@
 
 | 素材 | 内容 | 规格 |
 | --- | --- | --- |
+| `codex-ocean.webp` | 工作区与实时海洋，白昼到落日 | 960 × 600，7 秒 |
+| `mac-wallpaper.webp` | Mac 壁纸列表到 Codex 工作区，使用自制极光视频 | 960 × 600，约 9 秒 |
 | `studio-light.webp` | 午后到落日，切换壁纸与工作区预览，调整玻璃 | 896 × 656，7 秒，按 12 fps 采样 |
 | `studio-scenes.webp` | 四款内置背景与双视图切换 | 896 × 656，7 秒，按 12 fps 采样 |
 | `studio.png` | 新版控制面板，离线预览模式 | 1120 × 820 |
@@ -49,3 +51,14 @@ FFmpeg / Gifsicle 需可从 `PATH` 调用；也可设置 `FFMPEG`、`GIFSICLE` �
 ---
 
 **English:** These are privacy-safe mock-layout recordings powered by the real production ocean renderer and skin adapter. No user sessions, official Codex window, personal files or Apple media are captured. The actual controller screenshot runs without a native bridge. GIFs use a compact 64-color palette; the matching MP4s preserve higher image quality. Run `node scripts/record-public-demos.mjs` with project dependencies, Chromium, FFmpeg and Gifsicle installed. The capture manifest documents hashes, settings, graphics backend and rendering progress.
+
+## 重新生成工作区和 Mac 壁纸演示
+
+安装项目依赖、Chrome 和 ffmpeg 后，运行以下命令。演示在隔离页面使用虚构的壁纸列表和工作区，不连接个人客户端。可选运行 `node scripts/record-landscape.mjs` 重新生成极光风景，再构建网站。
+
+```sh
+npm run build
+npm run build:pages
+node scripts/record-workspace.mjs
+npm run build:pages
+```
