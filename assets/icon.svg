@@ -1,11 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Open Sea</title>
-  <desc id="description">The original Open Sea three-wave mark, adapted to a rounded desktop application tile.</desc>
-  <!-- Original path geometry and colors from open-sea-skin/website brand-symbol. -->
-  <rect x="64" y="64" width="896" height="896" rx="208" fill="#041015"/>
-  <g transform="translate(32 32) scale(20)" fill="none" stroke="#8fe9e4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 17.5c4.5-4 9-4 13.5 0s9 4 14.5 0"/>
-    <path d="M10 24c4.5-4 9-4 13.5 0s9 4 14.5 0"/>
-    <path d="M10 30.5c4.5-4 9-4 13.5 0s9 4 14.5 0"/>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0.3" y2="1">
+      <stop stop-color="#10303d"/>
+      <stop offset="1" stop-color="#04131e"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#sea)"/>
+  <g fill="none" stroke="#8ceee7" stroke-width="4" stroke-linecap="round">
+    <path d="M13 22 Q22.5 12 32 22 T51 22"/>
+    <path d="M13 32 Q22.5 22 32 32 T51 32"/>
+    <path d="M13 42 Q22.5 32 32 42 T51 42"/>
   </g>
 </svg>

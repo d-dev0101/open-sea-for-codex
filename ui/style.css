@@ -433,3 +433,49 @@ h2 {font-size:17px}
   /* Keep the preview faithful to the slider even when controller chrome is opaque. */
   .button-primary {background:#adf5ff}
 }
+
+/* Use the local macOS thumbnail catalogue, including when offline. */
+#library {width:min(860px,94vw);max-height:90vh;border-radius:28px;background-color:rgba(11,23,35,.95)}
+.wallpaper-tools {display:flex;gap:12px;align-items:center;margin:18px 0 10px}
+#local-query,#wallpaper-query {margin-left:auto;background:#07111c80;color:#fff;padding:8px 14px;border:1px solid #e0ffff32;border-radius:30px;width:28%}
+#system-wallpapers {display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;
+  max-height:46vh;padding:5px;margin-block:12px;scrollbar-gutter:stable;overscroll-behavior:contain}
+#library .system-video-button {display:flex; flex-direction:column;align-items:stretch;gap:4px;
+  text-align:left;border-radius:16px;padding:5px;background:#ffffff0b;box-shadow:inset 0 0 0 1px #eafcff20}
+#library .system-video-button:hover {background:#a3f5ff22;box-shadow:inset 0 0 0 1px #b6faff90}
+.system-video-button img {width:100%;object-fit:cover;aspect-ratio:16/9;border-radius:12px;background:#102335}
+.system-video-button span, .system-video-button small {overflow:hidden;text-overflow:ellipsis;margin-inline:6px}
+.system-video-button span {margin-top:3px;color:#fff;font-weight:500}
+.system-video-button small {color:#a8e9ee;margin-bottom:5px}
+.system-video-empty {grid-column:1/-1}
+#cancel-wallpaper:not([hidden]) ~ #restore-button {display:none}
+.quick-wallpaper {padding:0;color:inherit;background:transparent}
+.quick-wallpaper .theme-label {display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-wallpaper[aria-pressed=true] .theme-thumbnail {box-shadow:0 0 0 2px #0b2134,0 0 0 4px var(--aqua)}
+.motion-badge {position:absolute;bottom:8px;left:9px;display:grid;place-items:center;border-radius:50%;width:21px;height:21px;font-size:10px;color:white;background:#061a2875;backdrop-filter:blur(12px)}
+.quick-wallpaper[aria-pressed=true] .motion-badge {color:#00373e;background:#f0ffffed;font-size:13px}
+.system-video-button {position:relative}
+.wallpaper-motion {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.system-video-button .wallpaper-motion {inset:5px auto auto 5px;width:calc(100% - 10px);aspect-ratio:16/9;height:auto;border-radius:12px}
+.wallpaper-motion.playing {opacity:1}
+.quick-wallpaper .wallpaper-motion {z-index:1}
+.quick-wallpaper .motion-badge {z-index:2}
+
+#local-count {margin-right:auto;font-variant-numeric:tabular-nums}
+#local-query {width:clamp(144px,20vw,240px);font-size:12px}
+#library-button {font-variant-numeric:tabular-nums;color:#cefaff}
+#local-empty {text-align:center;margin:18px 0}
+.quick-wallpaper .theme-thumbnail {background-color:#163041}
+.quick-wallpaper:focus-visible {outline-offset:4px;border-radius:16px}
+@media (max-width:920px){
+  .theme-options:has(.quick-wallpaper) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+.themes-heading {flex-wrap:wrap;row-gap:8px}
+.theme-thumbnail canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gallery .workspace,.gallery .preview-switch,.gallery .theme-options > :is(label,.import-card) {display:none}
+.gallery .themes-section {margin-top:4px}
+.gallery .theme-options {grid-template-columns:repeat(auto-fill,minmax(168px,1fr));row-gap:20px}
+.gallery .themes-heading {margin-bottom:20px}
+.gallery .theme-thumbnail {aspect-ratio:16/9}
+#exit-gallery,#import-wallpapers {color:#cefaff}

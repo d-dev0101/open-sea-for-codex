@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
@@ -5,6 +7,7 @@ import os from 'node:os';
 import { randomBytes, createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { appleMovie, cacheKey, withAppleMovie } from './aerials.mjs';
 const execFileAsync = promisify(execFile);
 const localizationCache = new Map();
 
@@ -140,7 +143,8 @@ function parseCatalog(value) {
   const entries = new Map();
   for (const item of value.videos) {
     if (!item || typeof item !== 'object' || Array.isArray(item)
-        || Object.keys(item).some(key => !['id', 'name', 'bytes', 'mime', 'source'].includes(key))
+        || Object.keys(item).some(key => !['id', 'name', 'bytes', 'mime', 'source', 'wallpaper'].includes(key))
+        || item.wallpaper !== undefined && (item.wallpaper !== true || !item.source || item.mime !== 'video/mp4')
         || typeof item.id !== 'string' || !ID.test(item.id) || entries.has(item.id)
         || typeof item.name !== 'string' || displayName(item.name) !== item.name || !validSize(item.bytes) || !MIME_TYPES.has(item.mime)
         || item.source !== undefined && (typeof item.source !== 'string' || !/^[a-f0-9]{64}$/u.test(item.source))) throw safeError('The local video catalog is invalid.');
@@ -149,7 +153,7 @@ function parseCatalog(value) {
   return entries;
 }
 
-function readRange(headers, size) {
+function readRange(headers, size, limit = MAX_VIDEO_CHUNK_BYTES) {
   let value;
   if (headers && typeof headers.get === 'function') value = headers.get('range') ?? undefined;
   else if (headers && typeof headers === 'object') {
@@ -159,7 +163,7 @@ function readRange(headers, size) {
       value = headers[key];
     }
   }
-  if (value === undefined) return { start: 0, end: Math.min(size, MAX_VIDEO_CHUNK_BYTES) - 1 };
+  if (value === undefined) return { start: 0, end: Math.min(size, limit) - 1, partial:false };
   if (typeof value !== 'string' || value.length > 128 || /[\u0000-\u001f\u007f]/u.test(value)) return null;
   const match = /^bytes=(\d*)-(\d*)$/iu.exec(value.trim());
   if (!match || !match[1] && !match[2]) return null;
@@ -173,11 +177,15 @@ function readRange(headers, size) {
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) return null;
     end = Math.min(end, size - 1);
   }
-  return { start, end: Math.min(end, start + MAX_VIDEO_CHUNK_BYTES - 1) };
+  return { start, end: Math.min(end, start + limit - 1), partial:true };
 }
 
 function emptyResponse(responseCode, headers = []) {
   return { responseCode, responseHeaders: [{ name: 'Content-Length', value: '0' }, { name: 'Cache-Control', value: 'no-store' }, ...headers] };
+}
+
+function fileKey(key, stat) {
+  return createHash('sha256').update(JSON.stringify([key,stat.size,stat.mtimeMs])).digest('hex');
 }
 
 export class VideoLibrary {
@@ -263,7 +271,7 @@ export class VideoLibrary {
     } catch (error) { await opened.file.close();throw error; }
   }
 
-  async importFile(filePath, { name, sourceKey, signal, prepare } = {}) {
+  async importFile(filePath, { name, sourceKey, signal, prepare, downloadId, wallpaper = false } = {}) {
     try {
       abortIfNeeded(signal);
       if (typeof filePath !== 'string' || !path.isAbsolute(filePath) || filePath.includes('\0')) throw safeError('Choose a local video file.');
@@ -276,7 +284,10 @@ export class VideoLibrary {
           source = await openRegular(filePath);
           if (!validSize(source.stat.size)) throw safeError('Video must be a regular file no larger than 2 GiB.');
           let mime = await videoMime(source.file, source.stat.size, signal);
-          const sourceId = sourceKey === undefined ? undefined : createHash('sha256').update(JSON.stringify([sourceKey, source.stat.size, source.stat.mtimeMs])).digest('hex');
+          if (wallpaper && (!sourceKey || mime === 'video/webm' || !await completeMovie(source.file,source.stat.size))) {
+            throw safeError('请选择完整的 MOV 或 MP4 壁纸。Choose a complete MOV or MP4 wallpaper.');
+          }
+          const sourceId = downloadId ? cacheKey(downloadId) : sourceKey === undefined ? undefined : fileKey(sourceKey, source.stat);
           if (sourceId) {
             for (const entry of this._entries.values()) if (entry.source === sourceId) {
               try {
@@ -295,6 +306,9 @@ export class VideoLibrary {
             const currentSource = await fs.lstat(filePath);
             if (currentSource.isSymbolicLink() || !currentSource.isFile() || !sameVersion(originalSource.stat, currentSource)
               || !sameVersion(originalSource.stat, await originalSource.file.stat())) throw safeError('The original video changed during conversion.');
+          }
+          if (wallpaper && (mime !== 'video/mp4' || !await completeMovie(source.file,source.stat.size))) {
+            throw safeError('请使用 H.264 MP4。Use an H.264 MP4 video.');
           }
           const id = randomBytes(16).toString('hex');
           destination = path.join(this.directory, `${id}.video`);
@@ -319,7 +333,7 @@ export class VideoLibrary {
           if (!sameVersion(source.stat, await source.file.stat())) throw safeError('The source video changed during import.');
           abortIfNeeded(signal);await output.sync();await output.close();output = null;
           await this._assertDirectory();abortIfNeeded(signal);
-          const entry = Object.freeze({ id, name: displayName(name ?? path.basename(filePath)), bytes: source.stat.size, mime, ...(sourceId ? { source: sourceId } : {}) });
+          const entry = Object.freeze({ id, name: displayName(name ?? path.basename(filePath)), bytes: source.stat.size, mime, ...(sourceId ? { source: sourceId } : {}), ...(wallpaper ? {wallpaper:true} : {}) });
           const entries = new Map(this._entries);entries.set(id, entry);
           await this._writeCatalog(entries, signal);
           this._entries = entries;committed = true;
@@ -344,14 +358,14 @@ export class VideoLibrary {
         if (!validSize(opened.stat.size)) continue;
         await videoMime(opened.file, opened.stat.size);
         if (!await completeMovie(opened.file, opened.stat.size) || !sameVersion(opened.stat, await opened.file.stat())) continue;
-        return { filePath, bytes: opened.stat.size };
+        return { filePath, bytes: opened.stat.size, source:fileKey(this._systemKey(item.id),opened.stat) };
       } catch { /* Unavailable/download-incomplete system files are not offered. */ }
       finally { await opened?.file.close().catch(() => {}); }
     }
     return null;
   }
 
-  async _systemItems(locale = 'zh') {
+  async _systemItems(locale = 'zh', downloads) {
     const names = new Map(SYSTEM_VIDEOS.map(item => [item.id, item.name]));
     const manifestNames = new Set();
     const present = new Set();
@@ -360,14 +374,15 @@ export class VideoLibrary {
         const localized = await systemNames(metadata, locale);
         let opened;
         try {
-          // Read names from Apple's local manifest only. Its remote URLs are not
-          // used, requested or passed to the renderer.
+          // Never pass a URL to or accept one from the renderer.
           const manifest = path.join(metadata, 'entries.json');
           opened = await openRegular(manifest, { maximum: 8 * 1024 * 1024 });
           const document = JSON.parse(await opened.file.readFile('utf8'));
           for (const item of (Array.isArray(document.assets) ? document.assets : []).slice(0, 4096)) {
             if (typeof item.id !== 'string' || !SYSTEM_ID.test(item.id)) continue;
             const id = item.id.toUpperCase();
+            const url = appleMovie(item['url-4K-SDR-240FPS']);
+            if (downloads && url && !downloads.has(id)) downloads.set(id,url);
             const name = localized[item.localizedNameKey] || item.accessibilityLabel;
             if (typeof name === 'string' && name.trim() && !manifestNames.has(id)) {
               names.set(id, displayName(name));
@@ -386,6 +401,9 @@ export class VideoLibrary {
           if (SYSTEM_ID.test(id)) present.add(id);
         }
       } catch { /* No downloaded wallpaper folder on this machine. */ }
+    }
+    if(downloads) for (const id of downloads.keys()) {
+      if (![...present].some(key=>key.toUpperCase()===id)) present.add(id);
     }
     const order = SYSTEM_VIDEOS.map(item=>item.id);
     const items = [...present].map(id => ({ id, name:names.get(id.toUpperCase()) || `Mac wallpaper · ${id.slice(0, 8)}` }));
@@ -415,10 +433,154 @@ export class VideoLibrary {
     const available = await this._systemFile(item);
     abortIfNeeded(signal);
     if (!available) throw safeError('That system wallpaper has not been downloaded on this Mac.');
-    return this.importFile(available.filePath, { name: item.name, sourceKey: `system:${this.prepareSystemVideo ? 'h264-v1:' : ''}${id}`, signal, prepare:this.prepareSystemVideo });
+    return this.importFile(available.filePath, { name: item.name, sourceKey: this._systemKey(id), signal, prepare:this.prepareSystemVideo });
   }
 
-  async respond({ url, method, headers, signal } = {}) {
+  async _cachedDownload(id) {
+    const key = cacheKey(id);
+    for (const entry of this._entries.values()) if (entry.source === key) {
+      try {
+        const cached = await this._openManaged(entry);
+        await cached.file.close();
+        return entry;
+      } catch { /* A removed cache entry must not block a fresh download. */ }
+    }
+  }
+
+  _systemKey(id) { return `system:${this.prepareSystemVideo ? 'h264-v1:' : ''}${id}`; }
+
+  importWallpaper(filePath, { signal, convertMov } = {}) {
+    const {name,ext} = path.parse(filePath);
+    if (!/^\.(mov|mp4|m4v)$/i.test(ext)) throw safeError('请选择 MOV 或 MP4。Choose a MOV or MP4.');
+    const prepare = ext.toLowerCase()==='.mov' ? convertMov : undefined;
+    const key = createHash('sha256').update(filePath).digest('hex');
+    return this.importFile(filePath,{name:SYSTEM_VIDEOS.find(row=>row.id===name.toUpperCase())?.name || name,
+      wallpaper:true,sourceKey:'portable-v1:'+key,prepare,signal});
+  }
+
+  wallpaperId(videoId) {
+    const entry=this._entries.get(videoId);
+    if (entry?.wallpaper) return 'clip-'+entry.id;
+    return this._wallpaperIds?.get(entry?.source) ?? null;
+  }
+
+  canExport(videoId) {
+    const entry=this._entries.get(videoId);
+    return !!(entry?.source && entry.mime==='video/mp4' && !entry.wallpaper && this.prepareSystemVideo);
+  }
+
+  async exportWallpaper(videoId, destination, signal) {
+    if (!this.canExport(videoId) || !path.isAbsolute(destination) || !/\.mp4$/i.test(destination)) throw safeError('请选择系统壁纸并导出为 MP4。Select a system wallpaper and save as MP4.');
+    const {file,stat}=await this._openManaged(this._entries.get(videoId),signal);
+    let out,created=false,complete=false;
+    try {
+      out=await fs.open(destination,'wx',0o600);
+      created=true;
+      await pipeline(file.createReadStream(),out.createWriteStream(),{signal});
+      if ((await fs.stat(destination)).size!==stat.size) throw safeError('Incomplete export.');
+      complete=true;
+    } catch(error) {
+      abortIfNeeded(signal);
+      throw safeError(error.code==='EEXIST'?'文件已存在，请换个名称。Choose a new file name.':'导出失败，请检查可用空间。Export failed. Check available space.');
+    } finally {
+      await file.close().catch(()=>{});
+      await out?.close().catch(()=>{});
+      if(created && !complete) await fs.rm(destination,{force:true});
+    }
+  }
+
+  async wallpaperLibrary(locale = 'zh') {
+    await this.init();
+    const downloads = new Map(), local = [], remote = [], ids = new Map();
+    for (const entry of this._entries.values()) {
+      if (!entry.wallpaper) continue;
+      try {
+        const saved = await this._openManaged(entry);
+        await saved.file.close();
+        local.push({id:'clip-'+entry.id,name:entry.name,bytes:entry.bytes,previewUrl:this.previewUrl(entry.id)});
+      } catch { /* Skip missing or replaced local files. */ }
+    }
+    const items = await this._systemItems(locale, downloads);
+    for (const item of items) {
+      const file = await this._systemFile(item) || await this._cachedDownload(item.id);
+      const thumbnail = await this.thumbnail(item.id, true);
+      if (file) {
+        ids.set(file.source,item.id);
+        ids.set(cacheKey(item.id),item.id);
+        local.push({...item, bytes:file.bytes, thumbnail});
+      }
+      else if (downloads.has(item.id)) remote.push({...item, download:true, thumbnail});
+    }
+    this._wallpaperIds=ids;
+    return [...local,...remote];
+  }
+
+  async thumbnail(id, checkOnly=false) {
+    if (!SYSTEM_ID.test(id)) return false;
+    for (const root of this.systemRoots) {
+      let opened;
+      try {
+        const filename = path.join(root,'..','thumbnails',id+'.png');
+        if (checkOnly) {
+          const stat = await fs.lstat(filename);
+          if (stat.isFile() && stat.size < 2097152) return true;
+          continue;
+        }
+        opened = await openRegular(filename,{maximum:2097152});
+        const data = await opened.file.readFile();
+        if (data.subarray(0,8).toString('hex')==='89504e470d0a1a0a') return data;
+      } catch { /* Optional local preview. */ }
+      finally { await opened?.file.close(); }
+    }
+    return false;
+  }
+
+  async previewSource(id) {
+    if (typeof id!=='string' || !SYSTEM_ID.test(id)) return null;
+    const local = await this._systemFile({id});
+    if (local) return local.filePath;
+    const entry = await this._cachedDownload(id);
+    return entry ? path.join(this.directory,entry.id+'.video') : null;
+  }
+
+  async chooseWallpaper(id, {fetchMovie, progress, signal, locale='zh', allowDownload=false}={}) {
+    if (typeof id==='string' && /^clip-[a-f0-9]{32}$/.test(id)) {
+      await this.init();
+      const entry=this._entries.get(id.slice(5));
+      if(!entry?.wallpaper) throw safeError('Wallpaper unavailable.');
+      const saved=await this._openManaged(entry,signal);
+      await saved.file.close();
+      return {videoId:entry.id,videoName:entry.name};
+    }
+    if (typeof id!=='string' || !SYSTEM_ID.test(id)) throw safeError('Invalid wallpaper ID.');
+    const downloads = new Map();
+    const item = (await this._systemItems(locale,downloads)).find(row=>row.id===id);
+    if (!item) throw safeError('Wallpaper unavailable.');
+    abortIfNeeded(signal);
+    // Refresh first. A download may have completed in System Settings while
+    // the picker was open. Never download behind a local-only button.
+    const cached = await this._cachedDownload(id);
+    if (cached) return {videoId:cached.id,videoName:item.name};
+    if (await this._systemFile(item)) return this.importSystemVideo(id,{signal,locale});
+    if (!allowDownload || !downloads.has(id)) throw safeError('请刷新壁纸列表后重试。Refresh the wallpaper list and retry.');
+    await this._assertDirectory();
+    return withAppleMovie({url:downloads.get(id),directory:this.directory,fetchMovie,signal,
+      maximum:MAX_VIDEO_BYTES,progress}, async filePath=>{
+      const opened = await openRegular(filePath);
+      try {
+        await videoMime(opened.file,opened.stat.size,signal);
+        if (!await completeMovie(opened.file,opened.stat.size)) throw safeError('视频不完整。Incomplete wallpaper video.');
+      } finally { await opened.file.close(); }
+      return this.importFile(filePath,{name:item.name,signal,prepare:this.prepareSystemVideo,downloadId:id});
+    });
+  }
+
+  // Only the local Electron protocol can consume a Web stream. Keep CDP
+  // fulfillment bounded regardless of the fields supplied by its caller.
+  respond(request) { return this._respond(request, false); }
+  streamPreview(request) { return this._respond(request, true); }
+
+  async _respond({ url, method, headers, signal } = {}, stream) {
     let opened;
     try {
       abortIfNeeded(signal);
@@ -426,7 +588,7 @@ export class VideoLibrary {
       const prefixes = [`open-sea-media://${this.token}/`, `https://127.0.0.1/open-sea-media/${this.token}/`];
       const prefix = prefixes.find(value => url.startsWith(value));
       const id = prefix ? url.slice(prefix.length) : '';
-      if (!ID.test(id)) return emptyResponse(404);
+      if (!ID.test(id) || (stream && prefix!==prefixes[0])) return emptyResponse(404);
       if (method !== 'GET' && method !== 'HEAD') return emptyResponse(405);
       await this.init();abortIfNeeded(signal);
       const entry = this._entries.get(id);
@@ -437,8 +599,19 @@ export class VideoLibrary {
         { name: 'Content-Type', value: entry.mime }, { name: 'Accept-Ranges', value: 'bytes' }, { name: 'Cache-Control', value: 'no-store' },
       ];
       if (method === 'HEAD') return { responseCode: 200, responseHeaders: [...responseHeaders, { name: 'Content-Length', value: String(entry.bytes) }] };
-      const range = readRange(headers, entry.bytes);
+      const range = readRange(headers, entry.bytes, stream ? entry.bytes : MAX_VIDEO_CHUNK_BYTES);
       if (!range) return emptyResponse(416, [{ name: 'Content-Range', value: `bytes */${entry.bytes}` }, { name: 'Accept-Ranges', value: 'bytes' }]);
+      if(stream){
+        // A short 206 for bytes=0- is treated as EOF by the custom protocol.
+        // Stream through the requested end with backpressure for large files.
+        const {start,end,partial}=range;
+        const source=opened.file.createReadStream({start,end,highWaterMark:256*1024,signal,autoClose:true});
+        const body=Readable.toWeb(source,{strategy:{highWaterMark:1}});
+        opened=null; // The stream closes its own handle on EOF, error or cancellation.
+        responseHeaders.push({name:'Content-Length',value:String(range.end-range.start+1)});
+        if(partial)responseHeaders.push({name:'Content-Range',value:`bytes ${range.start}-${range.end}/${entry.bytes}`});
+        return {responseCode:partial?206:200,responseHeaders,body};
+      }
       const buffer = Buffer.alloc(range.end - range.start + 1);
       if (await readInto(opened.file, buffer, range.start, signal) !== buffer.length) return emptyResponse(500);
       return { responseCode: 206, responseHeaders: [...responseHeaders,

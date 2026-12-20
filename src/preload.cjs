@@ -4,8 +4,17 @@ contextBridge.exposeInMainWorld('openSea', Object.freeze({
   launch: () => ipcRenderer.invoke('open-sea:launch'),
   apply: settings => ipcRenderer.invoke('open-sea:apply', settings),
   importImage: () => ipcRenderer.invoke('open-sea:import'),
+  importWallpapers: () => ipcRenderer.invoke('open-sea:import-wallpapers'),
+  exportWallpaper: () => ipcRenderer.invoke('open-sea:export-wallpaper'),
+  onShowGallery: callback => {
+    const listener = () => callback();
+    ipcRenderer.on('open-sea:show-gallery', listener);
+    return () => ipcRenderer.removeListener('open-sea:show-gallery',listener);
+  },
   importVideo: () => ipcRenderer.invoke('open-sea:import-video'),
-  importSystemVideo: id => ipcRenderer.invoke('open-sea:import-system-video', id),
+  importSystemVideo: (id, download=false) => ipcRenderer.invoke('open-sea:import-system-video', id, download),
+  previewWallpaper: id=>ipcRenderer.invoke('open-sea:preview-wallpaper',id),
+  cancelWallpaper: () => ipcRenderer.invoke('open-sea:cancel-wallpaper'),
   refreshSystemWallpapers: () => ipcRenderer.invoke('open-sea:refresh-wallpapers'),
   openWallpaperSettings: () => ipcRenderer.invoke('open-sea:open-wallpaper-settings'),
   restore: () => ipcRenderer.invoke('open-sea:restore'),

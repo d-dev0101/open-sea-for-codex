@@ -16,7 +16,8 @@ CDP 本身拥有操作客户端页面的能力。仅监听本机回环地址可�
 
 - 皮肤控制器不抓取聊天文字或输入内容；主界面适配依据结构锚点。深色半透明控制面板的 Codex 布局预览使用示例内容，不读取或展示真实聊天，不透明度变化可直接在预览中查看。皮肤资源与渲染依赖随应用提供，图片和视频只在本机处理。控制面板与 Codex 皮肤共用原版实时海洋渲染器。
 - 皮肤设置保存在应用自己的用户数据目录中，`skin-settings.json` 可能包含转码后的自定义图片；导入视频另存为该目录中的本地副本。皮肤功能不会上传这些图片或视频。官方 Codex 自身的联网行为仍按其产品设置运行。
-- 管理窗口使用独立的浏览器配置目录 `codex-profile/`，因此可能需要首次登录。**普通启动默认沿用现有 `CODEX_HOME` 环境值；未设置时由 Codex 使用默认目录。浏览器配置隔离不等于聊天数据隔离。**
+- **Mac Beta 2** 使用官方客户端默认配置和默认 `~/.codex`，不传入自定义 `CODEX_HOME`。如果平时使用自定义目录，请先确认这一差异。应用皮肤前会询问是否正常重启已验证的官方客户端。请保存工作并等任务结束，取消或退出超时会停止操作。调试端口可访问原登录会话。
+- **Windows 和 Beta 1** 使用独立的浏览器配置 `codex-profile/`，可能需要重新登录。它们沿用现有 `CODEX_HOME` 或默认目录，浏览器配置隔离不等于聊天数据隔离。
 - 公开截图、动图和实际验证应另外指定独立的演示 `CODEX_HOME` 与浏览器配置，只使用无个人信息的演示数据。控制面板预览和模拟接口测试不能替代真实客户端兼容性验证。
 
 图片导入只接受 PNG、JPEG、WebP，输入上限为 10 MiB；文件内容还会经过格式识别与图片解码。SVG、HTML 和远程图片地址不作为用户导入内容接受。超大像素图片会被拒绝，宽图可能在本地缩小并转为 JPEG。
@@ -31,7 +32,7 @@ CDP 本身拥有操作客户端页面的能力。仅监听本机回环地址可�
 
 该 HTTPS 媒体路径使用已检查官方客户端现有的 `media-src https:` 许可，不修改或放宽 Codex 的内容安全策略（CSP）。恢复时卸载视频并取消在途请求、撤销拦截，完成清理的实例不会继续请求视频。隔离 Electron fixture 的媒体播放验证不代表真实 Codex 主界面已经通过集成验证。
 
-macOS 的系统墙纸入口扫描本机下载目录，并读取本地清单中的名称，只列出通过完整性检查的视频。**去系统下载 ↗** 只打开固定的 macOS 墙纸设置页面，由用户在系统设置中下载；返回面板或点击刷新后重新查找。Open Sea 不请求清单中的远程视频地址，不直接从 Apple CDN 下载，也不上传 Apple 文件。可发现的内容取决于 macOS 版本和本机下载情况。仓库和安装包不包含这些系统视频，本项目的许可也不覆盖这些素材。Apple 系统内容仍受其[软件许可协议](https://www.apple.com/legal/sla/docs/macOSTahoe.pdf)约束。三张随应用提供的静态预设为原创图形。
+Mac Beta 2 扫描本机墙纸清单、缩略图和航拍视频。已有视频在本机处理，悬停预览也使用本地素材。点击带下载标记的项目时，Open Sea 才会从清单中匹配的 `https://sylvan.apple.com/itunes-assets/` 地址获取 MOV，不携带登录凭据、不跟随重定向。原片临时保存，转换后的副本保存在 Open Sea 的私有目录，不写入系统墙纸库。也可通过系统设置下载后刷新，Beta 1 仅提供这一下载方式。仓库和安装包不包含这些系统视频，本项目的许可也不覆盖这些素材。Apple 系统内容仍受其[软件许可协议](https://www.apple.com/legal/sla/docs/macOSTahoe.pdf)约束。三张随应用提供的静态预设为原创图形。
 
 ### 恢复、验证与反馈
 
@@ -57,7 +58,8 @@ CDP has the ability to operate the client page. Binding to loopback limits netwo
 
 - The skin controller does not scrape conversation text or input contents. The adapter identifies structural interface anchors. The dark translucent panel's Codex layout preview uses example content, does not read or display real conversations, and shows opacity changes immediately. Skin resources and rendering dependencies are local; images and videos are processed locally. The panel and Codex skin share the original real-time ocean renderer.
 - Preferences are stored in the companion's own user-data directory. `skin-settings.json` can contain a converted copy of an imported image; imported videos are separate local copies in that directory. The skin does not upload these images or videos. The official Codex application retains its own normal network behavior.
-- A separate browser profile, `codex-profile/`, can require a fresh sign-in. **Normal launches inherit the existing `CODEX_HOME` environment value; when unset, Codex uses its own default. A separate browser profile does not isolate conversation storage.**
+- **Mac Beta 2** uses the official default profile and default `~/.codex` without a custom `CODEX_HOME`. Check this if you normally use a custom directory. It asks before requesting a normal restart of the verified app. Save work and let tasks finish. Cancellation or a quit timeout stops the launch. The debugging port can access the signed-in session.
+- **Windows and Beta 1** use a separate browser profile (`codex-profile/`) and may require sign-in. They inherit `CODEX_HOME` or use the default. A separate browser profile does not isolate conversation storage.
 - Public screenshots, recordings, and real-client verification should use a separate demo `CODEX_HOME` and browser profile with non-personal demonstration data. A controller preview or mocked bridge is not proof of real-client compatibility.
 
 Imports accept PNG, JPEG, and WebP up to 10 MiB, with content-type checks and image decoding. User-supplied SVG, HTML, and remote image URLs are not accepted. Excessive image dimensions are rejected; large images can be resized locally and converted to JPEG.
@@ -72,7 +74,7 @@ Video data is read in ranges of at most 2 MiB per response. The Codex renderer a
 
 The HTTPS media path uses the inspected official client's existing `media-src https:` allowance. Codex's Content Security Policy (CSP) is not changed or relaxed. Restore unloads the video, cancels in-flight requests, and removes interception; a cleaned-up instance makes no further video requests. Media playback in an isolated Electron fixture does not establish real Codex main-interface compatibility.
 
-The macOS system picker scans local download folders, reads names from local manifests, and lists videos that pass completeness checks. **Download in Settings ↗** opens a fixed macOS Wallpaper settings destination; users download through System Settings and return to the panel or click Refresh to scan again. Open Sea does not request remote video URLs from the manifests, download directly from Apple's CDN, or upload Apple files. Discovery depends on the macOS version and local downloads. These system videos are excluded from the repository and installers, and the project's license does not cover them. Apple system content remains subject to Apple's [software license](https://www.apple.com/legal/sla/docs/macOSTahoe.pdf). The three bundled still-image presets are original artwork.
+Mac Beta 2 reads local aerial manifests, thumbnails and movies. Existing files and hover previews are processed locally. Only selecting a download requests a MOV from a matching `https://sylvan.apple.com/itunes-assets/` URL in the manifest, without credentials or redirects. The original is temporary. Open Sea stores the converted copy in its own directory and leaves the system wallpaper library unchanged. You can also download in System Settings and refresh, the only download option in Beta 1. These system videos are excluded from the repository and installers, and the project's license does not cover them. Apple system content remains subject to Apple's [software license](https://www.apple.com/legal/sla/docs/macOSTahoe.pdf). The three bundled still-image presets are original artwork.
 
 ### Restore and verification
 

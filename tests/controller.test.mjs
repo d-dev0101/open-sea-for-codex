@@ -259,3 +259,20 @@ test('an attachment completing after shutdown cannot install a skin or leak a se
   assert.equal(state.sessions[0].installs,0);
   assert.equal(controller.sessions.size,0);
 });
+
+test('cancel preserves preview only, repeated apply and wallpaper switches reuse the active app',async()=>{
+  const {controller,state}=fixture();
+  const launch=controller.launchCodex;
+  controller.launchCodex=async()=>null;
+  assert.equal((await controller.start()).phase,'canceled');
+  assert.equal(controller.enabled,false);
+  assert.equal(state.connections.length,0);
+  controller.launchCodex=launch;
+  await controller.start();
+  state.settings={...state.settings,theme:'video'};
+  await controller.sync();
+  await controller.start();
+  assert.equal(state.launches.length,1);
+  assert.equal(state.pages.get('a').current.theme,'video');
+  await controller.shutdown();
+});

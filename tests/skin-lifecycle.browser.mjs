@@ -345,13 +345,13 @@ test('an overlay-only main never activates the adapter; shell added later uses t
   } finally { await page.close(); }
 });
 
-test('dark/light changes only semantic surfaces and markers leave elements moved into dialogs', async () => {
+test('skin stays dark on light hosts and markers leave elements moved into dialogs', async () => {
   const page = await pageWithSkin();
   try {
     await page.evaluate(() => __codexOpenSea.apply({theme:'aurora',opacity:65}));
     assert.equal(await page.locator('main').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(17, 23, 29, 0.65)');
     await page.evaluate(() => document.documentElement.className = 'electron-light');
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('main')).backgroundColor === 'rgba(245, 248, 249, 0.65)');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('main')).backgroundColor === 'rgba(17, 23, 29, 0.65)');
     assert.equal(await page.locator('#overlay').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(81, 82, 83)');
     assert.equal(await page.locator('#overlay-composer').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(71, 72, 73)');
     await page.evaluate(() => document.querySelector('#overlay').append(document.querySelector('#composer')));
@@ -360,6 +360,7 @@ test('dark/light changes only semantic surfaces and markers leave elements moved
     await page.evaluate(() => document.querySelector('main').removeAttribute('data-app-shell-main-surface'));
     await page.waitForFunction(() => __codexOpenSea.status().state === 'waiting-shell');
     assert.equal(await page.locator('main').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(51, 52, 53)');
+    assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('electron-light')),true);
   } finally { await page.close(); }
 });
 
@@ -417,7 +418,7 @@ test('window frame and nested titlebars share one glass layer without changing n
     await back.click(); await back.press('Enter');
     assert.equal(await page.evaluate(() => __titlebarClicks), 2, 'navigation remains usable by pointer and keyboard');
     await page.evaluate(() => { __codexOpenSea.apply({theme:'aurora',opacity:70}); document.documentElement.className='electron-light'; });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#app-frame')).backgroundColor === 'rgba(245, 248, 249, 0.7)');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#app-frame')).backgroundColor === 'rgba(17, 23, 29, 0.7)');
     assert.equal((await paint()).titlebar[0], 'rgba(0, 0, 0, 0)', 'the titlebar uses its frame glass rather than a second layer');
     assert.equal((await paint())['window-titlebar'][0], 'rgba(0, 0, 0, 0)', 'nested titlebars must not stack opacity after a theme change');
     await page.evaluate(() => __codexOpenSea.dispose());
@@ -525,7 +526,7 @@ test('one frame glass covers edge insets and rounded corners while sidebar exten
     assert.equal(await page.locator('#seam-nested').getAttribute('data-open-sea-part'),'frame-inner');
     for (const [scheme, opacity, expected] of [
       ['electron-dark',40,'rgba(17, 23, 29, 0.4)'],
-      ['electron-light',65,'rgba(245, 248, 249, 0.65)'],
+      ['electron-light',65,'rgba(17, 23, 29, 0.65)'],
     ]) {
       await page.evaluate(({scheme,opacity}) => { document.documentElement.className=scheme;__codexOpenSea.apply({theme:'aurora',opacity}); },{scheme,opacity});
       assert.equal(await page.locator('#seam-frame').evaluate(el => getComputedStyle(el).backgroundColor),expected);
@@ -640,9 +641,9 @@ test('native composers retain their actual rounded paint layer, animated radii a
     await page.evaluate(()=>document.querySelector('#native-home-body').style.borderRadius='29px 31px 27px 25px');
     assert.equal((await paint('native-home-body')).radius,'29px 31px 27px 25px','host inline animation owns the intermediate radius');
     await page.evaluate(()=> {document.documentElement.className='electron-light';__codexOpenSea.apply({theme:'aurora',opacity:80});});
-    assert.equal((await paint('native-home-body')).background,'rgba(245, 248, 249, 0.8)');
+    assert.equal((await paint('native-home-body')).background,'rgba(17, 23, 29, 0.8)');
     assert.equal((await paint('native-home')).background,'rgba(0, 0, 0, 0)');
-    assert.equal((await paint('native-thread')).background,'rgba(245, 248, 249, 0.8)');
+    assert.equal((await paint('native-thread')).background,'rgba(17, 23, 29, 0.8)');
     assert.equal(await page.locator('#native-dialog').getAttribute('data-open-sea-part'),null);
     assert.equal((await paint('native-dialog-body')).background,'rgb(70, 80, 90)');
     await page.evaluate(()=> {
@@ -875,7 +876,7 @@ test('a real WebGPU device lost after readiness recovers visibly without reporti
   } finally { await page.close(); }
 });
 
-test('desktop theme overrides system mode, decorative backing clears, and streamed text skips surface scans', async () => {
+test('dark skin overrides desktop mode, decorative backing clears, and streamed text skips surface scans', async () => {
   const page = await pageWithSkin({ beforeInstall() {
     const frame = document.querySelector('#root');
     frame.dataset.appShellFrame = 'true';
@@ -886,7 +887,8 @@ test('desktop theme overrides system mode, decorative backing clears, and stream
   try {
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     const color = s => page.locator(s).evaluate(el => getComputedStyle(el).backgroundColor);
-    assert.equal(await color('#root'), 'rgba(245, 248, 249, 0.4)');
+    assert.equal(await color('#root'), 'rgba(17, 23, 29, 0.4)');
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
     assert.equal(await color('#backing'), 'rgba(0, 0, 0, 0)');
     assert.equal(await color('#fade'), 'rgba(0, 0, 0, 0)');
     assert.equal(await color('#protected'), 'rgb(255, 0, 0)');
@@ -903,9 +905,67 @@ test('desktop theme overrides system mode, decorative backing clears, and stream
       document.querySelectorAll = original;
       return count;
     }), 0);
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
     assert.equal(await color('#root'), 'rgba(17, 23, 29, 0.4)');
     await page.evaluate(() => window.__codexOpenSea.dispose());
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
     assert.equal(await color('#backing'), 'rgb(255, 0, 0)');
   } finally { await page.close(); }
+});
+
+test('thread footer clears both full-width strips across window and editor sizes, keeping native shadows',async()=>{
+  const page=await pageWithSkin({beforeInstall(){
+    const style=document.createElement('style');
+    style.textContent=`
+      .thread-dock {position:relative;padding:0 6px 16px}
+      .thread-dock::before,.thread-dock::after {content:"";position:absolute;inset-inline:6px;pointer-events:none}
+      .thread-dock::before {top:50%;bottom:16px;background:linear-gradient(transparent,#171717)}
+      .thread-dock::after {bottom:0;height:16px;background:#171717}
+      [data-composer-body] {max-width:736px;margin:auto;border-radius:22px;box-shadow:0 2px 8px #0004}
+    `;
+    document.head.append(style);
+    const dock=document.createElement('div');
+    dock.className='thread-dock';
+    dock.innerHTML='<div data-thread-scroll-footer><div data-thread-composer-backdrop><div data-composer-body></div></div></div>';
+    document.querySelector('main').append(dock);
+    const dialog=document.querySelector('#overlay');
+    document.querySelector('main').append(dialog);
+    dialog.append(dock.cloneNode(true));
+    window.beforeFooter={
+      fade:getComputedStyle(dock,'::before').backgroundImage,
+      strip:getComputedStyle(dock,'::after').backgroundColor,
+      shadow:getComputedStyle(dock.querySelector('[data-composer-body]')).boxShadow,
+      radius:getComputedStyle(dock.querySelector('[data-composer-body]')).borderRadius,
+      overlay:getComputedStyle(dialog.querySelector('.thread-dock'),'::before').backgroundImage,
+    };
+  }});
+  try{
+    const measure=()=>page.evaluate(()=>{
+      const dock=document.querySelector('main > .thread-dock');
+      const body=dock.querySelector('[data-composer-body]');
+      const before=getComputedStyle(dock,'::before'), after=getComputedStyle(dock,'::after');
+      return {fade:before.backgroundImage,strip:after.backgroundColor,radius:getComputedStyle(body).borderRadius,
+        shadow:getComputedStyle(body).boxShadow,offset:body.getBoundingClientRect().left-dock.getBoundingClientRect().left,
+        overlay:getComputedStyle(document.querySelector('#overlay .thread-dock'),'::before').backgroundImage};
+    });
+    const original=await page.evaluate(()=>window.beforeFooter);
+    assert.match(original.fade,/linear-gradient/);
+    await page.evaluate(()=>__codexOpenSea.apply({theme:'aurora'}));
+    for(const [width,height] of [[680,540],[1120,800],[1728,960]]){
+      await page.setViewportSize({width,height});
+      for(const editorHeight of [96,250]){
+        await page.evaluate(h=>document.querySelector('[data-composer-body]').style.height=h+'px',editorHeight);
+        const result=await measure();
+        assert.equal(result.fade,'none');
+        assert.equal(result.strip,'rgba(0, 0, 0, 0)');
+        assert.equal(result.radius,original.radius);
+        assert.equal(result.shadow,original.shadow);
+        assert.equal(result.overlay,original.overlay);
+        assert.ok(result.offset>=6);
+      }
+    }
+    await page.evaluate(()=>__codexOpenSea.dispose());
+    const restored=await measure();
+    assert.equal(restored.fade,original.fade);
+    assert.equal(restored.strip,original.strip);
+  }finally{await page.close();}
 });

@@ -88,7 +88,7 @@ test('video import actions use discovered system IDs without launching Codex and
   assert.equal(item(menu, 'import-video').label, '导入动态视频…');
   item(menu, 'import-video').click();
   const system = item(menu, 'system-wallpapers');
-  assert.equal(system.label, '本机系统动态墙纸');
+  assert.equal(system.label, '本机动态壁纸');
   assert.deepEqual(system.submenu.map(entry => entry.label), ['本机墙纸一','本机墙纸二']);
   system.submenu[1].click();
   assert.deepEqual(calls, [['importVideo'],['importSystemVideo','wallpaper-two']]);
@@ -216,4 +216,19 @@ test('preload subscriptions expose state only and unsubscribe without exposing E
   assert.equal(ipcRenderer.listenerCount('open-sea:state-changed'), 0);
   ipcRenderer.emit('open-sea:state-changed', {}, state());
   assert.equal(received.length, 1);
+});
+
+test('gallery opens from Choose background and duplicates use stable IDs', () => {
+  for(const platform of ['win32','darwin']){
+    let opened=0;
+    const media={platform,selectedWallpaperId:'two',systemWallpapers:[
+      {id:'one',name:'Lake'},{id:'two',name:'Lake'},{id:'three',name:'Sky',download:true}
+    ]};
+    const menu=buildTrayMenu(state({theme:'video',videoName:'Lake'},{media}),{showGallery:()=>opened++});
+    const gallery=item(item(menu,'background').submenu,'wallpaper-gallery');
+    assert.match(gallery.label,/全览 · 2/);
+    gallery.click();
+    assert.equal(opened,1);
+    assert.deepEqual(item(menu,'system-wallpapers').submenu.map(row=>row.checked),[false,true]);
+  }
 });

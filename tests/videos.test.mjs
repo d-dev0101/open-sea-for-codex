@@ -377,3 +377,159 @@ test('system conversion rejects a replaced source path and preserves cancellatio
   library.prepareSystemVideo=async()=>{throw new DOMException('Canceled','AbortError');};
   await assert.rejects(library.importSystemVideo(id),{name:'AbortError'});
 });
+
+test('Mac picker keeps URLs private, never downloads a local selection, caches verified remote movies',async t=>{
+  const {root,directory}=await fixture(t);
+  const movies=path.join(root,'videos');
+  await fs.mkdir(movies);
+  const local='4C108785-A7BA-422E-9C79-B0129F1D5550', remote='D7950C0A-27B9-4034-AB5B-EDB89D41341A';
+  const movie='https://sylvan.apple.com/itunes-assets/Aerials116/v4/example.mov';
+  const manifest=url=>fs.writeFile(path.join(root,'entries.json'),JSON.stringify({
+    assets:[local,remote].map(id=>({id,'url-4K-SDR-240FPS':url}))
+  }));
+  await fs.writeFile(path.join(movies,local+'.mov'),completeMP4());
+  const library=await new VideoLibrary({directory,systemRoots:[movies]}).init();
+  for(const url of ['http://sylvan.apple.com/itunes-assets/file.mov','https://sylvan.apple.com.invalid/itunes-assets/test.mov','https://sylvan.apple.com/itunes-assets/../bad.mov']){
+    await manifest(url);
+    assert.equal((await library.wallpaperLibrary()).length,1);
+  }
+  await manifest(movie);
+  const items=await library.wallpaperLibrary();
+  assert.equal(items.length,2);
+  assert.ok(!JSON.stringify(items).includes('apple.com'));
+  assert.ok(items[1].download);
+  let requests=0;
+  const fetchMovie=async(url,options)=>{
+    requests++;
+    assert.equal(url,movie);assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');
+    return new Response(completeMP4());
+  };
+  await library.chooseWallpaper(local,{fetchMovie,allowDownload:true});
+  await assert.rejects(library.chooseWallpaper(remote,{fetchMovie}));
+  assert.equal(requests,0);
+  await assert.rejects(library.chooseWallpaper(remote,{allowDownload:true,fetchMovie:async()=>new Response(mp4())}));
+  assert.ok(!(await fs.readdir(directory)).some(file=>file.startsWith('.download-')));
+  const chosen=await library.chooseWallpaper(remote,{allowDownload:true,fetchMovie});
+  assert.equal((await library.chooseWallpaper(remote,{fetchMovie})).videoId,chosen.videoId);
+  assert.equal(requests,1);
+  assert.equal((await library.wallpaperLibrary()).filter(row=>row.download).length,0);
+});
+
+test('Mac download handles interruption, cancellation, wrong size, and local arrival during selection', async t => {
+  const {root,directory}=await fixture(t);
+  const movies=path.join(root,'videos');
+  const id='4C108785-A7BA-422E-9C79-B0129F1D5550';
+  await fs.mkdir(movies);
+  await fs.writeFile(path.join(root,'entries.json'),JSON.stringify({
+    assets:[{id,'url-4K-SDR-240FPS':'https://sylvan.apple.com/itunes-assets/test.mov'}]
+  }));
+  const library=await new VideoLibrary({directory,systemRoots:[movies]}).init();
+  assert.equal((await library.wallpaperLibrary())[0].download,true);
+  for(const fetchMovie of [
+    async()=>{throw new Error('offline')},
+    async()=>new Response(completeMP4(),{status:302}),
+    async()=>new Response(completeMP4(),{headers:{'Content-Length':'9999'}}),
+    async()=>new Response(completeMP4(),{headers:{'Content-Length':String(MAX_VIDEO_BYTES+1)}}),
+  ]){
+    await assert.rejects(library.chooseWallpaper(id,{allowDownload:true,fetchMovie}),/下载未完成/);
+  }
+  const abort=new AbortController();
+  await assert.rejects(library.chooseWallpaper(id,{
+    allowDownload:true,signal:abort.signal,fetchMovie:async()=>new Response(completeMP4()),
+    progress:()=>abort.abort(),
+  }),{name:'AbortError'});
+  assert.ok(!(await fs.readdir(directory)).some(file=>file.startsWith('.download-')));
+  assert.equal((await library.wallpaperLibrary())[0].download,true);
+  await fs.writeFile(path.join(movies,id+'.mov'),completeMP4());
+  let requests=0;
+  const selection=await library.chooseWallpaper(id,{allowDownload:true,fetchMovie:async()=>{requests++;throw new Error('unexpected download')}});
+  assert.ok(selection.videoId);
+  assert.equal(requests,0);
+});
+
+test('portable wallpaper library survives restart, omits unrelated videos, and reuses cached clips', async t => {
+  const {root,source,library,directory}=await fixture(t);
+  await fs.writeFile(source,completeMP4(4096,'isom'));
+  const other=await library.importFile(source);
+  const first=await library.importWallpaper(source);
+  const mov=path.join(root,'冰岛湖.mov');
+  await fs.writeFile(mov,completeMP4());
+  let calls=0;
+  const convertMov=async()=>{calls++;return {filePath:source,cleanup:async()=>{}};};
+  const second=await library.importWallpaper(mov,{convertMov});
+  assert.deepEqual(await library.importWallpaper(mov,{convertMov}),second);
+  assert.equal(calls,1);
+  await fs.rm(mov);
+  const reopened=new VideoLibrary({directory,systemRoots:[]});
+  const rows=await reopened.wallpaperLibrary();
+  assert.deepEqual(rows.map(row=>row.name),['source','冰岛湖']);
+  assert.equal(rows[0].previewUrl,reopened.previewUrl(first.videoId));
+  assert.equal(reopened.wallpaperId(second.videoId),rows[1].id);
+  assert.deepEqual(await reopened.chooseWallpaper(rows[1].id),second);
+  await assert.rejects(reopened.chooseWallpaper('clip-'+other.videoId));
+  await assert.rejects(reopened.chooseWallpaper('clip-../bad'));
+  await fs.writeFile(mov,mp4());
+  await assert.rejects(reopened.importWallpaper(mov,{convertMov}));
+  assert.equal(calls,1);
+  await fs.rm(path.join(directory,first.videoId+'.video'));
+  assert.equal((await reopened.wallpaperLibrary()).length,1);
+  await assert.rejects(reopened.chooseWallpaper(rows[0].id));
+});
+
+test('system MOV to portable MP4 is local, never overwrites, and reimports without a Mac library',async t=>{
+  const {root,source,library}=await fixture(t);
+  const id='D7950C0A-27B9-4034-AB5B-EDB89D41341A';
+  const bytes=completeMP4(4096,'isom');
+  await fs.writeFile(path.join(root,id+'.mov'),completeMP4());
+  await fs.writeFile(source,bytes);
+  library.systemRoots=[root];
+  library.prepareSystemVideo=async()=>({filePath:source,cleanup:async()=>{}});
+  await library.wallpaperLibrary();
+  const selected=await library.chooseWallpaper(id);
+  assert.equal(library.wallpaperId(selected.videoId),id);
+  const destination=path.join(root,'portable.mp4');
+  await library.exportWallpaper(selected.videoId,destination);
+  assert.deepEqual(await fs.readFile(destination),bytes);
+  await assert.rejects(library.exportWallpaper(selected.videoId,destination),/exists|已存在/);
+  assert.deepEqual(await fs.readFile(destination),bytes);
+  const portable=new VideoLibrary({directory:path.join(root,'pc'),systemRoots:[]});
+  const saved=await portable.importWallpaper(destination);
+  assert.equal(portable.canExport(saved.videoId),false);
+  assert.equal((await portable.wallpaperLibrary()).length,1);
+});
+
+test('Windows media helper converts a local movie into an importable MP4', {skip:process.platform!=='win32',timeout:90000},async t=>{
+  const {root,library}=await fixture(t);
+  const {convertWindowsWallpaper}=await import('../src/windows-media.mjs');
+  const movie=path.join(root,'Mac 壁纸 sample.mov');
+  await fs.copyFile(new URL('../website/landscape.mp4',import.meta.url),movie);
+  const saved=await library.importWallpaper(movie,{convertMov:convertWindowsWallpaper});
+  assert.ok(saved.videoId);
+  assert.equal((await library.wallpaperLibrary()).length,1);
+});
+
+test('companion streams the full requested video past 2 MiB while Codex responses stay bounded', async t=>{
+  const {source,library}=await fixture(t);
+  const data=completeMP4(MAX_VIDEO_CHUNK_BYTES*2+137,'isom');
+  data[data.length-1]=0x26;
+  await fs.writeFile(source,data);
+  const {videoId}=await library.importWallpaper(source);
+  const url=library.previewUrl(videoId);
+  for(const [range,start,end] of [['bytes=0-',0,data.length-1],['bytes=135-',135,data.length-1],
+    ['bytes=20-9999',20,9999],['bytes=-13',data.length-13,data.length-1],[null,0,data.length-1]]){
+    const res=await library.streamPreview({url,method:'GET',headers:range?{range}:{}});
+    assert.equal(res.responseCode,range?206:200);
+    assert.equal(headers(res)['content-length'],String(end-start+1));
+    assert.equal(headers(res)['content-range'],range?`bytes ${start}-${end}/${data.length}`:undefined);
+    assert.deepEqual(Buffer.from(await new Response(res.body).arrayBuffer()),data.subarray(start,end+1));
+  }
+  const canceled=await library.streamPreview({url,method:'GET'});
+  const reader=canceled.body.getReader();
+  assert.ok((await reader.read()).value.length<MAX_VIDEO_CHUNK_BYTES);
+  await reader.cancel();
+  assert.equal((await library.streamPreview({url,method:'HEAD'})).body,undefined);
+  assert.equal((await library.streamPreview({url,method:'GET',headers:{Range:'bytes=99999999-'}})).responseCode,416);
+  assert.equal((await library.streamPreview({url:library.rendererUrl(videoId),method:'GET'})).responseCode,404);
+  const cdp=await library.respond({url:library.rendererUrl(videoId),method:'GET',headers:{Range:'bytes=0-'},stream:true});
+  assert.equal(contents(cdp).length,MAX_VIDEO_CHUNK_BYTES);
+});

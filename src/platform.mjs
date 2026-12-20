@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 // Identity and lifecycle design informed by Codex Dream Skin, MIT:
 // Fei-Away/Codex-Dream-Skin @ 6fc42df48a6a5365011f55cc349e20c038e56d1d.
-// This module is an independent implementation; it never edits or stops an app.
+// Only an explicit, confirmed Mac restart may request a normal app quit.
 const exec = promisify(execFile);
 const TEAM_ID = '2DC432GLL2';
 const BUNDLE_ID = 'com.openai.codex';
@@ -243,16 +243,28 @@ async function isolatedDirectory(value, label, forbidden = [], forbiddenTrees = 
   return canonical;
 }
 
-export async function launchCodex({ installation, profileDir, codexHome, port }) {
+export function launchArguments(port, profile) {
+  const flags = ['--remote-debugging-address=127.0.0.1', '--remote-debugging-port=' + assertPort(port)];
+  if (profile) flags.push('--user-data-dir=' + profile);
+  return flags;
+}
+
+export async function launchCodex({ installation, profileDir, codexHome, port, prepareOriginal, signal }) {
   assertPort(port);
   const verified = await revalidateInstallation(installation);
   const officialProfile = process.platform === 'darwin'
     ? path.join(os.homedir(), 'Library', 'Application Support', 'Codex')
     : path.join(process.env.APPDATA || os.homedir(), 'Codex');
-  const profile = await isolatedDirectory(profileDir, 'The debug profile', [officialProfile, path.join(os.homedir(), '.codex')], [verified.bundlePath]);
+  const original = process.platform === 'darwin' && typeof prepareOriginal === 'function';
+  if (original && codexHome !== undefined) throw new Error('Cannot override the original Codex home.');
+  if (original && !await prepareOriginal(verified.executable)) return null;
+  if (original) await revalidateInstallation(verified);
+  const profile = original ? officialProfile : await isolatedDirectory(profileDir, 'The debug profile', [officialProfile, path.join(os.homedir(), '.codex')], [verified.bundlePath]);
   const home = codexHome === undefined ? undefined : await isolatedDirectory(codexHome, 'CODEX_HOME', [path.join(os.homedir(), '.codex'), profile], [verified.bundlePath]);
-  const args = [`--remote-debugging-address=127.0.0.1`, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`];
+  const args = launchArguments(port, original ? null : profile);
+  signal?.throwIfAborted();
   const env = { ...process.env };
+  if (original) delete env.CODEX_HOME;
   if (home) env.CODEX_HOME = home;
   const startedAt = Date.now();
   // Direct execution preserves the explicit environment and raw Chromium args.
@@ -452,7 +464,7 @@ export async function verifyEndpoint({ installation, port, process: owned, timeo
   if (owned && (!Number.isInteger(expectedPid) || expectedPid <= 0)) throw new Error('The owned app process is invalid.');
   let lastError;
   while (Date.now() < deadline) {
-    if (child && (child.exitCode != null || child.signalCode != null)) throw new Error('The isolated app process exited before verification.');
+    if (child && (child.exitCode != null || child.signalCode != null)) throw new Error('Codex 在连接前退出。请完全退出 Codex 后重新应用。Codex exited before verification.');
     try {
       const before = await listenerSnapshot(port, verified, expectedPid, deadline, owned);
       const browser = await readCdpVersion(port, timeoutLeft(deadline, 1500));

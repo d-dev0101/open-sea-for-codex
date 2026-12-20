@@ -27,7 +27,7 @@ if (!window[KEY]) {
   const sheet = new CSSStyleSheet();
   const originalRoot = document.documentElement.getAttribute('data-open-sea');
   const css = `
-    html[data-open-sea="active"] { isolation:isolate; }
+    html[data-open-sea="active"] { isolation:isolate; color-scheme:dark !important; color:#edf4fa; }
     html[data-open-sea="active"] body:not([data-open-sea-part="frame"]),
     html[data-open-sea="active"] #root:not([data-open-sea-part="frame"]) { background:transparent !important; }
     html[data-open-sea="active"] :is([data-open-sea-part="page"],[data-open-sea-part="frame-inner"],[data-open-sea-part="titlebar-inner"]) {
@@ -54,6 +54,15 @@ if (!window[KEY]) {
       background:linear-gradient(to right,rgb(var(--open-sea-edge-rgb) / .14) 0 1px,transparent 1px) !important;
     }
     html[data-open-sea="active"] [data-open-sea-part="header"] { background:transparent !important; }
+    /* The thread footer paints a wide fade and a solid bottom strip on its
+       pseudo-elements. The composer already has its own rounded glass layer.
+       Keep native anchor positioning, hit areas, and the composer's shadow. */
+    html[data-open-sea="active"] [data-open-sea-part="main"]
+      :not(:is(${OVERLAY}),:is(${OVERLAY}) *):has(> [data-thread-scroll-footer] [data-thread-composer-backdrop] [data-composer-body])::before,
+    html[data-open-sea="active"] [data-open-sea-part="main"]
+      :not(:is(${OVERLAY}),:is(${OVERLAY}) *):has(> [data-thread-scroll-footer] [data-thread-composer-backdrop] [data-composer-body])::after {
+      background:none !important;
+    }
     /* Modern composers choose their own painted layer: home paints the rounded
        body, other layouts paint the root. Preserve those shapes and states. */
     html[data-open-sea="active"] [data-open-sea-part="composer"][data-composer-radius-variant]:is([data-composer-surface-variant="default"],[data-composer-surface-variant="opaque"],[data-composer-surface-variant="secondary"]):not([data-composer-drag-active]) {
@@ -75,7 +84,7 @@ if (!window[KEY]) {
   `;
   sheet.replaceSync(css);
   const rootStyle = new CSSStyleSheet();
-  const colorScheme = matchMedia('(prefers-color-scheme: light)');
+
   function videoStatus() {
     if (!active || disposed || settings.theme !== 'video') return null;
     return { state:video?.state || 'initializing', ready:video?.state === 'ready',
@@ -96,17 +105,25 @@ if (!window[KEY]) {
       error:currentVideo ? currentVideo.error : error, ocean:oceanStatus, video:currentVideo,
       parts: Object.fromEntries(Object.keys(PARTS).map(k => [k, document.querySelectorAll(`[${ATTR}="${k}"]`).length])) };
   }
-  let lastAppearance;
+  // Only change renderer appearance while the skin is mounted. Preserve the
+  // latest host choice and leave unrelated classes (including layout) intact.
+  let hostTheme, hostLight, hostDark, lastOpacity;
   function appearance() {
-    if (disposed) return;
+    if (disposed || !active) return;
     const root = document.documentElement;
-    const theme = root.dataset.theme;
-    const light = theme === 'light' || (theme !== 'dark' &&
-      (root.classList.contains('electron-light') || (!root.classList.contains('electron-dark') && colorScheme.matches)));
-    const signature = light + "/" + settings.opacity;
-    if (lastAppearance === signature) return;
-    lastAppearance = signature;
-    rootStyle.replaceSync(`html[data-open-sea="active"] { --open-sea-rgb:${light ? '245 248 249' : '17 23 29'}; --open-sea-edge-rgb:${light ? '17 23 29' : '245 248 249'}; --open-sea-alpha:${settings.opacity/100}; }`);
+    if (root.dataset.theme !== 'dark') {
+      hostTheme = root.getAttribute('data-theme');
+      root.dataset.theme = 'dark';
+    }
+    if (root.classList.contains('electron-light') || !root.classList.contains('electron-dark')) {
+      hostLight = root.classList.contains('electron-light');
+      hostDark = root.classList.contains('electron-dark');
+      root.classList.remove('electron-light');
+      root.classList.add('electron-dark');
+    }
+    if (settings.opacity === lastOpacity) return;
+    lastOpacity = settings.opacity;
+    rootStyle.replaceSync(`html[data-open-sea="active"] { --open-sea-rgb:17 23 29; --open-sea-edge-rgb:245 248 249; --open-sea-alpha:${settings.opacity/100}; }`);
   }
   function restoreMark(element, previous) {
     if (element.getAttribute(ATTR) !== previous.assigned) return;
@@ -115,6 +132,15 @@ if (!window[KEY]) {
   }
   function restoreRoot() {
     if (!active) return;
+    const root = document.documentElement;
+    if (root.dataset.theme === 'dark') {
+      if (hostTheme === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme',hostTheme);
+    }
+    if (root.classList.contains('electron-dark')) {
+      root.classList.toggle('electron-dark',hostDark);
+      root.classList.toggle('electron-light',hostLight);
+    }
     if (originalRoot === null) document.documentElement.removeAttribute('data-open-sea');
     else document.documentElement.setAttribute('data-open-sea', originalRoot);
     active = false;
@@ -281,6 +307,9 @@ if (!window[KEY]) {
     if (!active) {
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet, rootStyle];
       document.documentElement.setAttribute('data-open-sea', 'active');
+      hostTheme = document.documentElement.getAttribute('data-theme');
+      hostLight = document.documentElement.classList.contains('electron-light');
+      hostDark = document.documentElement.classList.contains('electron-dark');
       active = true;
     }
     markParts();
@@ -354,14 +383,14 @@ if (!window[KEY]) {
       'data-app-shell-frame','data-app-shell-titlebar','data-app-shell-main-titlebar','data-window-titlebar'] });
   const appearanceObserver = new MutationObserver(appearance);
   appearanceObserver.observe(document.documentElement, {attributes:true,attributeFilter:['class','data-theme']});
-  colorScheme.addEventListener('change', appearance);
+
   document.addEventListener('visibilitychange', syncVideoPlayback);
   window[KEY] = {
     apply(next) { if(disposed) throw new Error('Skin disposed.'); settings = normalizeSettings(next); error=null; backgroundDirty=true; refresh(); return status(); },
     status,
     dispose() {
       if(disposed) return {state:'disposed'};
-      disposed=true; observer.disconnect(); appearanceObserver.disconnect(); colorScheme.removeEventListener('change', appearance);
+      disposed=true; observer.disconnect(); appearanceObserver.disconnect();
       document.removeEventListener('visibilitychange', syncVideoPlayback);
       deactivate(); host?.remove(); host=null; shadow=null;
       delete window[KEY]; state='disposed'; return {state};

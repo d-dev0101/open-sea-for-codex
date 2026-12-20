@@ -70,19 +70,46 @@ async function main() {
   let browser;
   try {
     browser = await launchBrowser();
-    const context = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1024, height: 1024 } });
-    // Rendering is entirely local; block any accidental external SVG resource.
-    await context.route('**/*', (route) => route.abort());
+    const context = await browser.newContext();
+    await context.route('**/*', route => route.abort());
     const page = await context.newPage();
-    await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
-      html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
-      body>svg{display:block;width:100%;height:100%}
-      </style></head><body>${svg}</body></html>`, { waitUntil: 'load' });
+    // A viewport resize followed by screenshot can capture stale compositor
+    // tiles. Rasterize the decoded vector directly at each requested size.
+    const source = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
     const rendered = new Map();
     async function render(size) {
       if (rendered.has(size)) return rendered.get(size);
-      await page.setViewportSize({ width: size, height: size });
-      const png = await page.screenshot({ type: 'png', omitBackground: true, animations: 'disabled', scale: 'css' });
+      const encoded = await page.evaluate(async ({ source, size }) => {
+        const mark = new Image();
+        mark.src = source;
+        await mark.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        // Supersample small variants so a one-pixel curve keeps its weight.
+        const sample = document.createElement('canvas');
+        sample.width = sample.height = Math.min(size * 4, 1024);
+        sample.getContext('2d').drawImage(mark, 0, 0, sample.width, sample.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(sample, 0, 0, size, size);
+        // At the crest, center and trough, each wave must be a distinct
+        // band on a single unbroken tile. Check the pixels before packaging.
+        for (const x of [0.35, 0.5, 0.65]) {
+          const pixels = ctx.getImageData(Math.floor(x * size), 0, 1, size).data;
+          let waves = 0, tiles = 0, bright = false, solid = false;
+          for (let y = 0; y < size; y++) {
+            const opaque = pixels[y * 4 + 3] > 127;
+            const aqua = opaque && pixels[y * 4 + 1] > 115;
+            if (aqua && !bright) waves++;
+            if (opaque && !solid) tiles++;
+            bright = aqua;
+            solid = opaque;
+          }
+          if (waves !== 3 || tiles !== 1) throw new Error(`Broken ${size}px icon at ${x}: ${waves} waves, ${tiles} tiles`);
+        }
+        return canvas.toDataURL('image/png').split(',')[1];
+      }, { source, size });
+      const png = Buffer.from(encoded, 'base64');
       rendered.set(size, png);
       return png;
     }

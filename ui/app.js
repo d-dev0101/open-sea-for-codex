@@ -13,7 +13,8 @@
   const native = Boolean(api && ["getState", "launch", "apply", "importImage", "restore"].every((key) => typeof api[key] === "function"));
   const words = {
     zh: {
-      connecting: "正在连接", connected: "控制器已就绪", disconnected: "连接暂不可用", previewConnection: "界面预览", eyebrow: "A LITTLE ROOM TO BREATHE",
+      cancelWallpaper:"取消", localTab:"已下载", downloadTab:"可下载", searchWallpaper:"搜索壁纸", useLocal:"应用", downloadAndUse:"下载并应用", noMatch:"没有匹配的壁纸", macApply:"应用到原 Codex", liveApply:"重新应用", live:"已连接 Codex",
+      connecting: "正在连接", connected: "尚未应用", disconnected: "连接暂不可用", previewConnection: "界面预览", eyebrow: "A LITTLE ROOM TO BREATHE",
       heading: "把海，带到你的桌面。", intro: "为 Codex 换一片风景，\n让专注慢慢发生。", preview: "海洋实时预览", staticPreview: "图片预览", previewNote: "与 Codex 皮肤共用原版海洋渲染器。玻璃不透明度应用于客户端界面。",
       makeYours: "MAKE IT YOURS", controlsTitle: "刚刚好的氛围", wave: "波浪起伏", waveLow: "平静", waveHigh: "轻涌", daylight: "日光明暗", daylightLow: "暮色", daylightHigh: "晴昼", opacity: "玻璃不透明度", opacityLow: "更通透", opacityHigh: "更实",
       oceanOnly: "仅海洋背景使用此设置", previewPending: "海洋预览", videoPreviewPending: "视频预览", videoPreviewNote: "本地视频静音循环播放。玻璃不透明度应用于客户端界面。", staticPreviewNote: "当前背景为静态图片。玻璃不透明度应用于客户端界面。",
@@ -24,11 +25,12 @@
       oceanDescription: "海风很轻，思绪很远。", auroraDescription: "在静夜里，等一束微光。", dunesDescription: "慢下来的光，留在沙丘上。", coastDescription: "沿着海岸，留一点空白。", customDescription: "把喜欢的风景，留在眼前。",
       launch: "启动带皮肤的 Codex", restore: "恢复原界面", statusDetail: "你的聊天内容不会出现在此面板。", previewStatus: "界面预览 · 未连接客户端", previewDetail: "调节仅在此页预览；请从 Open Sea 应用连接 Codex。",
       ready: "控制器已就绪，可调节皮肤或启动 Codex。", applying: "正在应用设置…", launching: "正在启动 Codex…", importing: "正在导入图片…", restoring: "正在恢复原界面…", missingNative: "请从 Open Sea 应用连接客户端。",
-      statusIdle: "控制器已就绪。点击启动，在 Codex 中应用皮肤。", statusWaiting: "正在等待 Codex 主界面。如窗口显示登录页，请先完成登录。", statusConnected: "已连接 Codex，正在确认皮肤状态。", statusInitializing: "已连接 Codex，正在初始化海洋图形；静态海洋背景已显示。", statusFallback: "已连接 Codex。海洋动画暂不可用，静态海洋背景仍可用。", statusRenderError: "已连接 Codex，但皮肤渲染失败。请调节设置重试，或切换预设、导入图片。", statusReady: "皮肤已在 Codex 中显示。", statusRestored: "已移除皮肤。退出这个 Codex 窗口并正常启动，可关闭本机调试连接。", waitingDetail: "主界面就绪后会自动应用皮肤，无需重复点击启动。", initializingDetail: "图形就绪后会自动更新，无需重复点击启动。", fallbackDetail: "可以继续使用静态背景，或切换预设、导入自己的图片。", connectionErrorPrefix: "连接暂不可用，请确认 Codex 仍在运行：",
+      statusIdle: "当前仅预览。请点击应用，连接后可随时切换背景。", statusWaiting: "正在等待 Codex 主界面。如窗口显示登录页，请先完成登录。", statusConnected: "已连接 Codex，正在确认皮肤状态。", statusInitializing: "已连接 Codex，正在初始化海洋图形；静态海洋背景已显示。", statusFallback: "已连接 Codex。海洋动画暂不可用，静态海洋背景仍可用。", statusRenderError: "已连接 Codex，但皮肤渲染失败。请调节设置重试，或切换预设、导入图片。", statusReady: "皮肤已在 Codex 中显示。", statusRestored: "已移除皮肤。退出这个 Codex 窗口并正常启动，可关闭本机调试连接。", waitingDetail: "主界面就绪后会自动应用皮肤，无需重复点击启动。", initializingDetail: "图形就绪后会自动更新，无需重复点击启动。", fallbackDetail: "可以继续使用静态背景，或切换预设、导入自己的图片。", connectionErrorPrefix: "连接暂不可用，请确认 Codex 仍在运行：",
       errorPrefix: "操作未完成：", unknownError: "请稍后重试。", invalidResult: "客户端没有返回有效状态，请重试。", invalidImage: "请选择 PNG、JPEG 或 WebP 图片。", imageTooLarge: "图片不能超过 10 MiB，请选择较小的图片。", imageReadError: "无法读取这张图片，请选择其他图片。", previewAria: "{theme}皮肤效果预览", percent: "%"
     },
     en: {
-      connecting: "Connecting", connected: "Controller ready", disconnected: "Connection unavailable", previewConnection: "UI preview", eyebrow: "A LITTLE ROOM TO BREATHE",
+      cancelWallpaper:"Cancel", localTab:"Local", downloadTab:"Available", searchWallpaper:"Find wallpaper", useLocal:"Apply", downloadAndUse:"Download & apply", noMatch:"No matching wallpaper", macApply:"Apply to Codex", liveApply:"Reapply", live:"Codex connected",
+      connecting: "Connecting", connected: "Preview only", disconnected: "Connection unavailable", previewConnection: "UI preview", eyebrow: "A LITTLE ROOM TO BREATHE",
       heading: "A little ocean. A little space.", intro: "A fresh view for Codex.\nA quieter place to focus.", preview: "LIVE OCEAN PREVIEW", staticPreview: "IMAGE PREVIEW", previewNote: "The same original ocean renderer used by the Codex skin. Glass opacity applies to the client interface.",
       makeYours: "MAKE IT YOURS", controlsTitle: "Find your calm", wave: "Wave motion", waveLow: "Still", waveHigh: "Rolling", daylight: "Daylight", daylightLow: "Dusk", daylightHigh: "Day", opacity: "Glass opacity", opacityLow: "More transparent", opacityHigh: "More opaque",
       oceanOnly: "This setting applies to the ocean background", previewPending: "OCEAN PREVIEW", videoPreviewPending: "VIDEO PREVIEW", videoPreviewNote: "The local video loops with sound off. Glass opacity applies to the client interface.", staticPreviewNote: "This background is a still image. Glass opacity applies to the client interface.",
@@ -39,25 +41,27 @@
       oceanDescription: "A soft breeze. A wandering thought.", auroraDescription: "A quiet night, a little light.", dunesDescription: "Where the light takes its time.", coastDescription: "A little room along the shore.", customDescription: "Keep a favorite view close.",
       launch: "Launch Codex with skin", restore: "Restore original", statusDetail: "Your conversations never appear in this panel.", previewStatus: "UI preview · not connected to a client", previewDetail: "Changes preview on this page. Open the Open Sea app to connect to Codex.",
       ready: "Controller ready. Adjust your skin or launch Codex.", applying: "Applying settings…", launching: "Launching Codex…", importing: "Importing image…", restoring: "Restoring the original interface…", missingNative: "Open the Open Sea app to connect to the client.",
-      statusIdle: "Controller ready. Launch Codex to apply your skin.", statusWaiting: "Waiting for the Codex main interface. If a sign-in page is shown, sign in first.", statusConnected: "Connected to Codex. Checking your skin status.", statusInitializing: "Connected to Codex. Ocean graphics are initializing; the static ocean background is visible.", statusFallback: "Connected to Codex. Ocean animation is unavailable; the static ocean background is still available.", statusRenderError: "Codex is connected, but skin rendering failed. Adjust a setting to retry, choose a preset, or import an image.", statusReady: "Your skin is visible in Codex.", statusRestored: "Skin removed. Quit this Codex instance and start normally to close local debugging.", waitingDetail: "Your skin will appear when the main interface is ready. No need to launch again.", initializingDetail: "The view updates when graphics are ready. No need to launch again.", fallbackDetail: "Keep the static background, choose a preset, or import your own image.", connectionErrorPrefix: "Connection unavailable. Check that Codex is running: ",
+      statusIdle: "Preview only. Apply to Codex once to switch backgrounds live.", statusWaiting: "Waiting for the Codex main interface. If a sign-in page is shown, sign in first.", statusConnected: "Connected to Codex. Checking your skin status.", statusInitializing: "Connected to Codex. Ocean graphics are initializing; the static ocean background is visible.", statusFallback: "Connected to Codex. Ocean animation is unavailable; the static ocean background is still available.", statusRenderError: "Codex is connected, but skin rendering failed. Adjust a setting to retry, choose a preset, or import an image.", statusReady: "Your skin is visible in Codex.", statusRestored: "Skin removed. Quit this Codex instance and start normally to close local debugging.", waitingDetail: "Your skin will appear when the main interface is ready. No need to launch again.", initializingDetail: "The view updates when graphics are ready. No need to launch again.", fallbackDetail: "Keep the static background, choose a preset, or import your own image.", connectionErrorPrefix: "Connection unavailable. Check that Codex is running: ",
       errorPrefix: "Action could not finish: ", unknownError: "Please try again shortly.", invalidResult: "The client did not return a valid state. Please try again.", invalidImage: "Choose a PNG, JPEG, or WebP image.", imageTooLarge: "Images must be 10 MiB or smaller. Choose a smaller image.", imageReadError: "This image could not be read. Please choose another.", previewAria: "{theme} skin preview", percent: "%"
     }
   };
   Object.assign(words.zh, {
+    backPreview:"‹ 返回预览",importMac:"＋ 导入 Mac 壁纸",exportMp4:"导出 MP4",exporting:"正在导出 MP4…",importHint:"可多选 MOV 或 MP4。Windows 推荐使用 Mac 导出的 MP4。",exportHint:"将当前系统壁纸保存为可在 Windows 上导入的 MP4",
     resetValues:"重置", rawView:"壁纸", controlsTitle:"效果调节", themesTitle:"壁纸", originalArtwork:"选择即可预览",
     statusDetail:"设置保存在这台电脑上", importImage:"导入图片", importVideo:"导入视频",
     videoBuffering:"视频缓冲中 · 保留当前画面",
     previewNote:"Codex 布局示意，透明度实时预览；不读取真实对话。", staticPreviewNote:"静态壁纸 · Codex 布局示意，透明度实时预览。", videoPreviewNote:"本地视频循环播放 · Codex 布局示意，透明度实时预览。",
     layoutPreview:"CODEX 布局预览", mockNew:"新建任务", mockSearch:"搜索", mockAutomations:"自动化", mockSkills:"技能", mockProjects:"项目", mockTask:"我的新任务", mockExample:"预览工作区", mockSettings:"设置", mockWelcome:"下一步，想做什么？", mockWorkspace:"open-sea ⌄", mockPrompt:"描述一个任务，从这里开始。", mockModel:"默认模型", mockFootnote:"本地预览 · 示例内容",
-    systemVideos:"Mac 动态壁纸", wallpaperHelp:"在系统墙纸设置中下载，回来后自动识别。", openWallpaperSettings:"去系统下载 ↗", refreshWallpapers:"刷新", refreshingWallpapers:"正在查找本机壁纸…", openingWallpaperSettings:"正在打开系统墙纸设置…", wallpaperCount:"已找到 {count} 款本机视频 · 点击即可应用", noSystemVideos:"暂未找到完整下载的视频。请先到系统墙纸设置下载，完成后返回刷新。", wallpaperUnsupported:"Windows 可通过「导入动态视频」选择自己的 MP4、MOV 或 WebM。", videoPrivacy:"Apple 壁纸保存在本机，不随项目上传或分发。"
+    systemVideos:"Mac 动态壁纸", wallpaperHelp:"下载的视频可能较大，可随时取消。", openWallpaperSettings:"去系统下载 ↗", refreshWallpapers:"刷新", refreshingWallpapers:"正在查找本机壁纸…", openingWallpaperSettings:"正在打开系统墙纸设置…", wallpaperCount:"已找到 {count} 款本机视频 · 点击即可应用", noSystemVideos:"暂未找到完整下载的视频。请先到系统墙纸设置下载，完成后返回刷新。", wallpaperUnsupported:"Windows 可选择「导入 Mac 壁纸」，支持 MOV 和 MP4。", videoPrivacy:"Apple 壁纸保存在本机，不随项目上传或分发。"
   });
   Object.assign(words.en, {
+    backPreview:"‹ Preview",importMac:"+ Mac wallpapers",exportMp4:"Export MP4",exporting:"Exporting MP4…",importHint:"Select one or more MOV or MP4 files. Use a Mac-exported MP4 for Windows.",exportHint:"Save this system wallpaper for use on Windows",
     resetValues:"Reset", rawView:"Wallpaper", controlsTitle:"Adjustments", themesTitle:"Wallpapers", originalArtwork:"Select to preview",
     statusDetail:"Settings are saved on this device", importImage:"Add image", importVideo:"Add video", pauseDynamic:"Pause motion", resumeDynamic:"Resume motion",
     videoBuffering:"Buffering · keeping the current frame",
     previewNote:"Illustrative Codex layout with live opacity. No real conversations are read.", staticPreviewNote:"Still wallpaper · Illustrative Codex layout with live opacity.", videoPreviewNote:"Looping local video · Illustrative Codex layout with live opacity.",
     layoutPreview:"CODEX LAYOUT PREVIEW", mockNew:"New task", mockSearch:"Search", mockAutomations:"Automations", mockSkills:"Skills", mockProjects:"Projects", mockTask:"My new task", mockExample:"Preview workspace", mockSettings:"Settings", mockWelcome:"What shall we build next?", mockWorkspace:"open-sea ⌄", mockPrompt:"Describe a task to get started.", mockModel:"Default model", mockFootnote:"Local preview · Example content",
-    systemVideos:"Mac dynamic wallpapers", wallpaperHelp:"Download in System Settings; return here to discover it.", openWallpaperSettings:"Download in Settings ↗", refreshWallpapers:"Refresh", refreshingWallpapers:"Looking for local wallpapers…", openingWallpaperSettings:"Opening Wallpaper settings…", wallpaperCount:"{count} local videos found · Click to apply", noSystemVideos:"No complete videos found. Download in Wallpaper settings, then return to refresh.", wallpaperUnsupported:"On Windows, use Import a video to choose your own MP4, MOV or WebM.", videoPrivacy:"Apple wallpapers stay on this Mac and are not uploaded or distributed."
+    systemVideos:"Mac dynamic wallpapers", wallpaperHelp:"Downloads can be large. You can cancel at any time.", openWallpaperSettings:"Download in Settings ↗", refreshWallpapers:"Refresh", refreshingWallpapers:"Looking for local wallpapers…", openingWallpaperSettings:"Opening Wallpaper settings…", wallpaperCount:"{count} local videos found · Click to apply", noSystemVideos:"No complete videos found. Download in Wallpaper settings, then return to refresh.", wallpaperUnsupported:"On Windows, use Import a video to choose your own MP4, MOV or WebM.", videoPrivacy:"Apple wallpapers stay on this Mac and are not uploaded or distributed."
   });
   let settings = { ...DEFAULTS };
   let status = { phase: native ? "connecting" : "preview", message: "", key: native ? "connecting" : "previewStatus" };
@@ -110,10 +114,165 @@
 
   function normalizeMedia(value, videoId) {
     const match = typeof value?.videoUrl === "string" && /^open-sea-media:\/\/([a-f\d]{32})\/([a-f\d]{32})$/i.exec(value.videoUrl);
-    const systemWallpapers = Array.isArray(value?.systemWallpapers) ? value.systemWallpapers.filter(item => item && typeof item.id === "string" && item.id.length > 0 && item.id.length <= 256 && typeof item.name === "string").map(item => ({ id:item.id, name:item.name.slice(0, 120), bytes:Number.isFinite(item.bytes) ? Math.max(0, item.bytes) : 0 })) : [];
-    return { videoUrl:match && match[2] === videoId ? value.videoUrl : null, systemWallpapers, platform:typeof value?.platform==="string"?value.platform:"", systemWallpapersSupported:value?.systemWallpapersSupported===true };
+    const systemWallpapers = Array.isArray(value?.systemWallpapers) ? value.systemWallpapers.filter(item => item && typeof item.id === "string" && item.id.length > 0 && item.id.length <= 256 && typeof item.name === "string").map(item => ({ id:item.id, name:item.name.slice(0, 120), download:item.download===true,
+      previewUrl:typeof item.previewUrl==="string" && /^open-sea-media:\/\/[a-f0-9]{32}\/[a-f0-9]{32}$/.test(item.previewUrl) && item.id==="clip-"+item.previewUrl.split("/").pop()?item.previewUrl:null,
+      thumbnail:item.thumbnail===true, bytes:Number.isFinite(item.bytes) ? Math.max(0, item.bytes) : 0 })) : [];
+    return { selectedWallpaperId:value?.selectedWallpaperId, canExport:value?.canExport===true, videoUrl:match && match[2] === videoId ? value.videoUrl : null, systemWallpapers, platform:typeof value?.platform==="string"?value.platform:"", systemWallpapersSupported:value?.systemWallpapersSupported===true };
   }
 
+  // Only decode one visible cover at a time. Keep a small canvas, never a
+  // decoder per tile. Media stays on the companion's private protocol.
+  const covers=new Set();
+  let drawing=false;
+  function paintCover(canvas,video){
+    if(!canvas.isConnected || !video.videoWidth || video.readyState<2 || video.currentTime<=0)return;
+    canvas.width=320;
+    canvas.height=Math.max(1,Math.min(480,Math.round(320*video.videoHeight/video.videoWidth)));
+    canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+    observer.unobserve(canvas);
+    covers.delete(canvas);
+  }
+  // On a cold start the main player and a tile may compete for the same
+  // decoder. Use the first playing preview frame for the selected tile too.
+  $("ocean-preview").addEventListener("playing",({target})=>{
+    if(target.tagName!=="VIDEO")return;
+    target.addEventListener("timeupdate",()=>{
+      const tile=document.querySelector('.quick-wallpaper[aria-pressed="true"] canvas');
+      if(tile && tile.dataset.clip===target.currentSrc)paintCover(tile,target);
+    },{once:true});
+  },true);
+  async function drawCovers(){
+    if(drawing)return;
+    drawing=true;
+    try {
+      for(const canvas of covers){
+        covers.delete(canvas);
+        if(!canvas.isConnected || canvas.width===320)continue;
+        const current=$("ocean-preview").querySelector("video");
+        if(current?.currentSrc===canvas.dataset.clip && current.readyState>=2 && current.currentTime>0){
+          paintCover(canvas,current);
+          continue;
+        }
+        const video=document.createElement("video");
+        video.muted=true;
+        try {
+          await new Promise(resolve=>{
+            const done=()=>{clearTimeout(timeout);resolve();};
+            const timeout=setTimeout(done,8000);
+            video.onerror=done;
+            // loadeddata can precede the first available texture in Electron.
+            if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>{
+              if(video.readyState>=2 && video.currentTime>0)done();
+            });
+            video.onplaying=()=>setTimeout(done,150);
+            video.src=canvas.dataset.clip;
+            video.play().catch(done);
+          });
+          if(canvas.width!==320)paintCover(canvas,video);
+        } finally {video.pause();video.onplaying=video.onerror=null;video.removeAttribute("src");video.load();}
+      }
+    } finally {drawing=false;}
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting)covers.add(entry.target);
+      else covers.delete(entry.target);
+    }
+    void drawCovers();
+  });
+  let stopPreview=()=>{};
+  function hoverClip(button,box,item){
+    if(item.download || !api?.previewWallpaper)return;
+    const play=()=>{
+      stopPreview();
+      if(button.getAttribute("aria-pressed")==="true" || reducedMotion.matches || settings.paused || busyCount || document.hidden)return;
+      let stopped=false,url,clip;
+      const timer=setTimeout(async()=>{
+        const data=item.previewUrl || await api.previewWallpaper(item.id).catch(()=>null);
+        if(!data || stopped || document.hidden || !button.isConnected)return;
+        url=item.previewUrl || URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
+        clip=document.createElement('video');
+        clip.muted=true;clip.loop=false;clip.playsInline=true;clip.src=url;
+        clip.className='wallpaper-motion';
+        clip.onplaying=()=>clip.classList.add('playing');
+        box.prepend(clip);
+        clip.play().catch(()=>clip.remove());
+      },320);
+      const stop=()=>{
+        if(stopped)return;
+        stopped=true;clearTimeout(timer);
+        if(clip){clip.pause();clip.remove();clip.removeAttribute("src");clip.load();if(!item.previewUrl)URL.revokeObjectURL(url);}
+        if(stopPreview===stop){stopPreview=()=>{};api.previewWallpaper(null).catch(()=>{});}
+      };
+      stopPreview=stop;
+      button.onpointerleave=stop;
+      button.onblur=stop;
+    };
+    button.onpointerenter=play;
+    button.onfocus=()=>{if(button.matches(':focus-visible'))play();};
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()});
+  $('library').addEventListener('close',()=>stopPreview());
+  function renderHomeWallpapers(rows) {
+    const group=$("theme-options");
+    const signature=JSON.stringify([rows,settings.locale]);
+    if(group.dataset.wallpapers!==signature){
+      group.dataset.wallpapers=signature;
+      observer.disconnect();covers.clear();
+      stopPreview();
+      group.querySelectorAll(".quick-wallpaper").forEach(el=>el.remove());
+      const presets=[...group.querySelectorAll("label:not([data-theme=ocean])")];
+      presets.forEach((el,i)=>{el.hidden=i<rows.length;});
+      const remaining=document.createDocumentFragment();
+      for(const [index,item] of rows.entries()){
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="theme-card quick-wallpaper";
+        button.dataset.systemVideo=item.id;
+        button.title=item.name+" · "+t("useLocal");
+        const box=document.createElement("span");
+        box.className="theme-thumbnail";
+        if(item.previewUrl){
+          const canvas=document.createElement("canvas");
+          canvas.dataset.clip=item.previewUrl;
+          box.append(canvas);
+          observer.observe(canvas);
+        } else if(item.thumbnail){
+          const image=document.createElement("img");
+          image.alt="";image.loading="lazy";image.decoding="async";
+          image.src="open-sea-media://wallpaper/"+item.id;
+          image.onerror=()=>image.remove();
+          box.append(image);
+        }
+        const tag=document.createElement("span");
+        tag.className="motion-badge";
+        tag.setAttribute("aria-hidden","true");
+        box.append(tag);
+        const name=document.createElement("span");
+        name.className="theme-label";
+        name.textContent=item.name;
+        button.append(box,name);
+        button.onclick=()=>{stopPreview();importVideo(item.id);};
+        hoverClip(button,box,item);
+        // Keep both import actions in the first row, even with a large library.
+        if(index<presets.length)group.insertBefore(button,presets[index]);
+        else remaining.append(button);
+      }
+      group.append(remaining);
+    }
+    const query=$("local-query").value.trim().toLowerCase();
+    let found=0;
+    for(const button of group.querySelectorAll(".quick-wallpaper")){
+      const name=button.querySelector(".theme-label").textContent;
+      const active=settings.theme==="video" && (media.selectedWallpaperId!==undefined ? button.dataset.systemVideo===media.selectedWallpaperId : name===settings.videoName);
+      button.setAttribute("aria-pressed",String(active));
+      writeText(button.querySelector(".motion-badge"),active?"✓":"▶");
+      button.hidden=!name.toLowerCase().includes(query);
+      if(!button.hidden)found++;
+    }
+    $("local-empty").hidden=!query || found>0;
+    $("local-empty").textContent=t("noMatch");
+  }
   function renderSystemVideos() {
     const list = $("system-wallpapers");
     document.body.dataset.platform=media.platform || "preview";
@@ -123,28 +282,59 @@
     $("open-wallpaper-settings").hidden=!supported;
     $("refresh-wallpapers").hidden=!native || media.platform==='win32';
     $("wallpaper-help").textContent=t(media.platform==='win32'?"wallpaperUnsupported":"wallpaperHelp");
-    $("system-wallpaper-status").textContent=media.systemWallpapers.length?t("wallpaperCount").replace("{count}",media.systemWallpapers.length):"";
-    const signature = JSON.stringify([settings.locale, media.systemWallpapers]);
+    const local=media.systemWallpapers.filter(item=>!item.download);
+    const available=media.systemWallpapers.filter(item=>item.download);
+    $("import-wallpapers").hidden=!native || !api?.importWallpapers || !["darwin","win32"].includes(media.platform);
+    $("import-wallpapers").title=t("importHint");
+    $("export-wallpaper").hidden=!native || !media.canExport || settings.theme!=="video";
+    $("export-wallpaper").title=t("exportHint");
+    $("local-count").hidden=!supported && !local.length;
+    $("local-query").hidden=!local.length;
+    if(!local.length)$("local-query").value="";
+    $("local-count").textContent=t("localTab")+" · "+local.length;
+    $("download-count").textContent=t("downloadTab")+" · "+available.length;
+    $("local-query").placeholder=t("searchWallpaper");
+    renderHomeWallpapers(local);
+    if(!$("library").open)return;
+    $("wallpaper-query").placeholder=t("searchWallpaper");
+    const query=$("wallpaper-query").value.trim().toLowerCase();
+    const rows=available.filter(item=>item.name.toLowerCase().includes(query));
+    $("system-wallpaper-status").textContent=settings.locale==="zh"
+      ? "选择后从 Apple 下载并应用，完成后会出现在首页。"
+      : "Select to download from Apple and apply. Saved wallpapers appear on Home.";
+    const signature = JSON.stringify([settings.locale,available,query]);
     if (list.dataset.items === signature) return;
     list.dataset.items = signature;
+    stopPreview();
     list.replaceChildren();
-    if (!media.systemWallpapers.length) {
+    if (!rows.length) {
       const empty = document.createElement("p");
       empty.className = "system-video-empty";
-      empty.textContent = t(native ? "noSystemVideos" : "systemVideosPreview");
+      empty.textContent = query ? t("noMatch") : (settings.locale==="zh" ? "暂无可下载的壁纸" : "No downloads available");
       list.append(empty);
       return;
     }
-    for (const item of media.systemWallpapers) {
+    for (const item of rows) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "system-video-button";
       button.dataset.systemVideo = item.id;
-      button.textContent = item.name;
+      if(item.thumbnail){
+        const image=document.createElement("img");
+        image.alt="";image.loading="lazy";image.src="open-sea-media://wallpaper/"+item.id;
+        image.onerror=()=>image.remove();
+        button.append(image);
+      }
+      const name=document.createElement("span"), action=document.createElement("small");
+      name.textContent=item.name;
+      action.textContent=t("downloadAndUse");
+      button.append(name,action);
+
       if (item.bytes) button.title = `${(item.bytes / 1024 / 1024).toFixed(0)} MiB`;
       button.addEventListener("click", () => {
         $("library").close();
-        importVideo(item.id);
+        $("local-query").value="";
+        importVideo(item.id,true);
       });
       list.append(button);
     }
@@ -154,7 +344,8 @@
     const statusMessage = status.key ? t(status.key) : readableNativeMessage(status.message);
     const errorMessage = currentError ? readableNativeMessage(currentError.message) : status.phase === "error" ? statusMessage || t("unknownError") : "";
     $("connection").dataset.connected = String(clientConnected);
-    $("connection-label").textContent = t(native ? (controllerReady ? "connected" : (status.phase === "connecting" ? "connecting" : "disconnected")) : "previewConnection");
+    writeText($("launch-button").querySelector("span"), t(media.platform==="darwin" ? (clientConnected ? "liveApply":"macApply") : "launch"));
+    $("connection-label").textContent = t(clientConnected ? "live" : native ? (controllerReady ? "connected" : (status.phase === "connecting" ? "connecting" : "disconnected")) : "previewConnection");
     writeText($("status-message"), currentError && !errorMessage.startsWith(t("errorPrefix")) ? `${t("errorPrefix")}${errorMessage}` : currentError ? errorMessage : statusMessage);
     const detailKey = status.phase === "initializing" && settings.theme === "video" ? "videoInitializingDetail" : STATUS_DETAIL_KEYS[status.phase];
     writeText($("status-detail"), t(!native ? "previewDetail" : (!currentError && detailKey) || "statusDetail"));
@@ -167,7 +358,7 @@
       $(id).title = native ? "" : t("missingNative");
     }
     $("import-button").disabled = busyCount > 0;
-    for(const id of ["refresh-wallpapers","open-wallpaper-settings"]) $(id).disabled=busyCount>0 || !native;
+    for(const id of ["import-wallpapers","export-wallpaper","library-button","refresh-wallpapers","open-wallpaper-settings"]) $(id).disabled=busyCount>0 || !native;
     $("import-video-button").disabled = busyCount > 0 || !native || typeof api.importVideo !== "function";
     $("import-video-button").title = native ? "" : t("missingNative");
     document.querySelectorAll("[data-system-video]").forEach(button => { button.disabled = busyCount > 0 || !native || typeof api.importSystemVideo !== "function"; });
@@ -236,7 +427,7 @@
     $("import-button").dataset.custom = String(settings.theme === "custom");
     $("import-label").textContent = t(settings.imageData ? "replaceImage" : "importImage");
     $("import-thumbnail").style.backgroundImage = settings.imageData ? `url("${settings.imageData}")` : "none";
-    $("import-video-button").dataset.custom = String(settings.theme === "video");
+    $("import-video-button").dataset.custom = String(settings.theme === "video" && !(media.selectedWallpaperId!==undefined?media.selectedWallpaperId:media.systemWallpapers.some(item=>item.name===settings.videoName)));
     $("import-video-label").textContent = t(settings.videoId ? "replaceVideo" : "importVideo");
     renderSystemVideos();
     renderStatus();
@@ -260,6 +451,7 @@
     if (result && result.canceled === true) return;
     if (!result || !result.settings || !result.status || typeof result.status.phase !== "string") throw new Error(t("invalidResult"));
     controllerReady = true;
+    $("cancel-wallpaper").hidden = !result.canCancel;
     const rendererFailed = result.status.phase === "error" && result.status.failed > 0;
     clientConnected = ["connected", "ready", "fallback", "initializing"].includes(result.status.phase) || rendererFailed;
     // Tray changes and UI edits share one settings store. Server updates may
@@ -438,14 +630,45 @@
       $("preview-file").click();
     }
   });
-  function importVideo(systemId = null) {
+  function importVideo(systemId = null,download=false) {
     if (!native || busyCount > 0) return;
     const method = systemId === null ? api.importVideo : api.importSystemVideo;
     if (typeof method !== "function") return;
     if (applyTimer !== null) applyNow();
-    perform(() => systemId === null ? api.importVideo() : api.importSystemVideo(systemId), "importingVideo");
+    perform(() => systemId === null ? api.importVideo() : api.importSystemVideo(systemId, download), "importingVideo");
   }
-  $("library-button").addEventListener("click", () => $("library").showModal());
+  function showGallery(open){
+    stopPreview();
+    if($("library").open)$("library").close();
+    document.body.classList.toggle("gallery",open);
+    $("exit-gallery").hidden=!open;
+    $("local-query").value="";
+    renderSystemVideos();
+    $("main").scrollTop=0;
+    previewEngine?.setVisible(nativePreviewVisible && !open);
+    (open?($("local-query").hidden?$("import-wallpapers"):$("local-query")):$("main")).focus({preventScroll:true});
+  }
+  $("exit-gallery").onclick=()=>showGallery(false);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && document.body.classList.contains("gallery") && !$("library").open && !$("local-query").value)showGallery(false);
+  });
+  $("import-wallpapers").onclick=()=>{
+    stopPreview();applyNow();
+    $("local-query").value="";
+    perform(()=>api.importWallpapers(),"importingVideo");
+  };
+  $("export-wallpaper").onclick=()=>{applyNow();perform(()=>api.exportWallpaper(),"exporting");};
+  $("library-button").addEventListener("click", () => {
+    stopPreview();
+    $("wallpaper-query").value="";
+    $("library").showModal();
+    renderSystemVideos();
+    $("system-wallpapers").scrollTop=0;
+    $("wallpaper-query").focus();
+  });
+  $("cancel-wallpaper").onclick=()=>api.cancelWallpaper?.();
+  $("wallpaper-query").oninput=renderSystemVideos;
+  $("local-query").oninput=()=>{stopPreview();renderSystemVideos();};
   $("library-close").addEventListener("click", () => $("library").close());
   $("library").addEventListener("click", event => {
     if (event.target !== $("library")) return;
@@ -497,10 +720,11 @@
   reducedMotion.addEventListener("change", () => { previewEngine?.dispose(); startPreview(); renderPreviewStatus(); });
   render();
   if (native) {
+    const offGallery=api.onShowGallery?.(()=>showGallery(true));
     if (typeof api.onPreviewVisibilityChanged === "function") unsubscribePreviewVisibility = api.onPreviewVisibilityChanged(visible => {
       if (stopped) return;
       nativePreviewVisible = visible;
-      previewEngine?.setVisible(visible);
+      previewEngine?.setVisible(visible && !document.body.classList.contains("gallery"));
       if (visible) pollState();
     });
     if (typeof api.onStateChanged === "function") unsubscribeState = api.onStateChanged(result => {
@@ -522,6 +746,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) pollState(); });
     window.addEventListener("pagehide", () => {
       stopped = true;
+      offGallery?.();observer.disconnect();covers.clear();
       unsubscribeState?.();
       unsubscribeState = null;
       unsubscribePreviewVisibility?.();
